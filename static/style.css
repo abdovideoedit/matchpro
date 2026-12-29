@@ -315,4 +315,6 @@ footer.site .founder { color: var(--c-text-dim); }
   .markets-catalogue td, .cmp td { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border: 0; }
   .markets-catalogue td:first-child, .cmp td:first-child { font-weight: 600; display: block; }
   .markets-catalogue td.small, .cmp td.small { display: block; color: var(--c-muted); }
+  .cmp td.num::before { content: attr(data-l); color: var(--c-muted); font-size: 11px; font-weight: 400; }
+  .markets-catalogue td::before { content: attr(data-l); color: var(--c-muted); font-size: 11px; }
 }
