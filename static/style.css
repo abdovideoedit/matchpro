@@ -175,6 +175,7 @@ footer.site { color: var(--muted); font-size: .74rem; text-align: center; paddin
 
 @media (max-width: 759px) {
   header nav { display: none; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
   h1 { font-size: 1.25rem; }
 }
 
