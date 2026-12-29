@@ -10,7 +10,7 @@ import io
 import json
 import os
 import time
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 
 import requests
 from flask import Flask, render_template, jsonify, request, abort
@@ -84,7 +84,7 @@ def fetch_fixtures(force: bool = False) -> dict:
             "ts": now,
             "fixtures": fixtures,
             "error": error,
-            "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M") + " UTC",
         }
     )
     return _cache
