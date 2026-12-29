@@ -195,3 +195,5 @@ footer.site { color: var(--muted); font-size: .74rem; text-align: center; paddin
   color: #5b6b86; font-size: .74rem; letter-spacing: .3px;
 }
 .ad-slot span { opacity: .8; }
+
+.v.warnv { color: var(--amber); }

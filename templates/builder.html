@@ -72,12 +72,12 @@ function render() {
     document.getElementById('k-prob').textContent = fmtPct(p);
     const evEl = document.getElementById('k-ev');
     evEl.textContent = fmtEdge(ev);
-    evEl.className = 'v ' + (ev >= 0 ? 'pos' : 'neg');
+    evEl.className = 'v ' + (ev >= 0 ? 'warnv' : 'muted');
     const qProd = state.reduce((a, l) => a * (l.market || 0), 1);
     const mkev = qProd * odds - 1;
     const mkevEl = document.getElementById('k-mkev');
     mkevEl.textContent = fmtEdge(mkev);
-    mkevEl.className = 'v ' + (mkev >= 0 ? 'pos' : 'neg');
+    mkevEl.className = 'v ' + (mkev >= 0 ? 'warnv' : 'neg');
 
     document.getElementById('legs').innerHTML = state.map((l, i) => `
       <div style="display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); padding:8px 0">
