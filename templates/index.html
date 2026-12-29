@@ -53,8 +53,8 @@
         <span class="chip">أكثر من 2.5 <b>{{ "%.0f"|format(f.analysis.markets.ou['2.5'].over * 100) }}%</b></span>
         <span class="chip">يسجلوا <b>{{ "%.0f"|format(f.analysis.markets.btts.yes * 100) }}%</b></span>
         <span class="chip">أقرب نتيجة <b dir="ltr">{{ f.analysis.markets.cs[0].score }}</b></span>
-        {% if f.best_edge and f.best_edge.edge is not none and f.best_edge.edge > 0.02 %}
-          <span class="chip edge">أعلى فرق مع السوق: {{ f.best_edge.label }} <b>{{ "%+.1f"|format(f.best_edge.edge * 100) }}%</b></span>
+        {% if f.best_edge and f.best_edge.edge is not none and f.best_edge.edge|abs > 0.25 %}
+          <span class="chip warn">الموديل بعيد عن السوق في {{ f.best_edge.label }} <b>{{ "%+.0f"|format(f.best_edge.edge * 100) }}%</b> — مؤشر خطأ في الموديل</span>
         {% endif %}
         {% if not f.odds %}<span class="chip">مفيش سعر سوق للماتش ده</span>{% endif %}
       </div>

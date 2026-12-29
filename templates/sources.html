@@ -30,6 +30,27 @@
 </div>
 {% endif %}
 
+<h2>الثقة في تقديرات الفرق</h2>
+<div class="card small">
+  <p style="margin:0 0 8px">
+    كل تقييم فريق بيتحسب من ماتشات <strong>الدوري ده</strong> بس. الفريق الصاعد بيدخل الدوري من غير أي تاريخ فيه،
+    فتقييمه بيبقى من عدد قليل من الماتشات — وأرقامه ممكن تبان بعيدة عن السوق.
+  </p>
+  <p style="margin:0 0 8px">
+    لو فريق لعب أقل من 20 ماتش في الدوري، صفحة الماتش بتطلع تحذير بيانات، والأرقام بتتقرأ على إنها تقدير أولي مش تقييم مستقر.
+  </p>
+  <table>
+    <thead><tr><th>الدوري</th><th>فرق بماتشات أقل من 20</th></tr></thead>
+    <tbody>
+    {% for d, teams in thin_teams.items() %}
+      {% if teams %}
+      <tr><td>{{ divisions[d].name_ar }}</td><td class="small">{{ teams|join('، ') }}</td></tr>
+      {% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
 <h2>الموديل</h2>
 <div class="card small">
   <ol style="margin:0; padding-inline-start:18px">

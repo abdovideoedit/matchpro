@@ -328,6 +328,14 @@ def match():
         fx = {"home": home, "away": away, "div": div, "date": request.args.get("date", ""), "time": "",
               "odds": None, "ou25": None, "ah": None, "market": None}
         fx["rows"] = market_rows(a, fx)
+    counts = DATA.get("counts", {}).get(div, {})
+    thin = []
+    for team in (home, away):
+        c = counts.get(team, {})
+        if c.get("recent", 99) < 20:
+            thin.append({"team": team, "n": c.get("recent", 0), "total": c.get("total", 0)})
+    big_edges = sorted([r for r in fx["rows"] if r["edge"] is not None and abs(r["edge"]) > 0.25],
+                       key=lambda r: -abs(r["edge"]))[:3]
     base_url = request.url_root.rstrip("/")
     share = {
         "title": f"{home} ضد {away} — احتمالات الموديل",
@@ -345,6 +353,8 @@ def match():
         a=a,
         fx=fx,
         share=share,
+        thin=thin,
+        big_edges=big_edges,
         form_home=team_form(div, home),
         form_away=team_form(div, away),
         h2h=h2h(div, home, away),
@@ -390,6 +400,7 @@ def sources():
     return render_template(
         "sources.html", nav="sources", divisions=dataio.DIVS, generated=DATA["generated_at"],
         data_through=DATA["data_through"], total=DATA["total_matches"], skipped=DATA["skipped"],
+        thin_teams={d: sorted([t for t, c in teams.items() if c["recent"] < 20]) for d, teams in DATA.get("counts", {}).items()},
         sources=fixtures()["sources"], error=fixtures()["error"],
     )
 

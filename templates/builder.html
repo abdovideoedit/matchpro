@@ -19,8 +19,8 @@
     <div class="kpi"><div class="v" id="k-legs">0</div><div class="l">عدد السيلكشنات</div></div>
     <div class="kpi"><div class="v" id="k-odds">—</div><div class="l">السعر المدمج</div></div>
     <div class="kpi"><div class="v" id="k-prob">—</div><div class="l">احتمال الموديل المدمج</div></div>
-    <div class="kpi"><div class="v" id="k-ev">—</div><div class="l">القيمة المتوقعة (باحتمالات الموديل)</div></div>
-    <div class="kpi"><div class="v" id="k-mkev">—</div><div class="l">القيمة المتوقعة (باحتمالات السوق)</div></div>
+    <div class="kpi"><div class="v" id="k-ev">—</div><div class="l">القيمة المتوقعة باحتمالات الموديل (مؤشر خطأ الموديل)</div></div>
+    <div class="kpi"><div class="v" id="k-mkev">—</div><div class="l">القيمة المتوقعة باحتمالات السوق (المرجع)</div></div>
   </div>
   <div id="legs" style="margin-top:12px"></div>
   <div id="compound" class="small muted" style="margin-top:10px"></div>
@@ -113,7 +113,7 @@ function render() {
     if (warn) {
       warn.style.display = 'block';
       warn.innerHTML = ev > 0
-        ? 'القيمة المتوقعة موجبة هنا <b>بناءً على احتمالات الموديل</b> — والاختبار التاريخي بيقول إن الموديل أضعف من أسعار الإغلاق، فالفرق الموجب ده غالبًا <b>خطأ في الموديل مش فرصة حقيقية</b>.'
+        ? 'القيمة الموجبة دي محسوبة باحتمالات الموديل. الاختبار التاريخي بيقول إن الموديل أضعف من أسعار الإغلاق، فالقيمة الموجبة دي <b>مؤشر على خطأ الموديل، مش إشارة قيمة</b>. والقيمة السالبة باحتمالات السوق هي المرجع.'
         : 'القيمة المتوقعة سالبة: لو كررت السلة دي كتير، التوقع الرياضي خسارة.';
     }
   }

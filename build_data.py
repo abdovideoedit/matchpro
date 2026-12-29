@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 import dataio
 import model
@@ -54,6 +54,19 @@ def main():
         params_by_div[div] = p
         print(div, "fitted on", p["n_matches"], "matches, teams", len(p["teams"]), flush=True)
 
+    counts = {}
+    cut = today - timedelta(days=365)
+    for div in params_by_div:
+        rows = [m for m in matches if m["div"] == div]
+        teams = {m["home"] for m in rows} | {m["away"] for m in rows}
+        counts[div] = {
+            t: {
+                "total": sum(1 for m in rows if m["home"] == t or m["away"] == t),
+                "recent": sum(1 for m in rows if (m["home"] == t or m["away"] == t) and m["date"] >= cut),
+            }
+            for t in teams
+        }
+
     form, h2h = form_and_h2h(matches)
     recent = {}
     for div in dataio.DIVS:
@@ -72,6 +85,7 @@ def main():
         "params": params_by_div,
         "data_through": data_through,
         "recent_matches": recent,
+        "counts": counts,
         "form": form,
         "h2h": h2h,
         "skipped": skipped,
