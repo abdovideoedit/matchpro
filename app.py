@@ -26,6 +26,10 @@ try:
     BACKTEST = json.load(open(os.path.join(HERE, "artifacts", "backtest.json"), encoding="utf-8"))
 except FileNotFoundError:  # pragma: no cover
     BACKTEST = None
+try:
+    ELO = json.load(open(os.path.join(HERE, "artifacts", "elo.json"), encoding="utf-8"))
+except FileNotFoundError:  # pragma: no cover
+    ELO = None
 
 FIXTURES_URL = "https://www.football-data.co.uk/fixtures.csv"
 CACHE_SECONDS = 600
@@ -174,6 +178,21 @@ def analyse(home: str, away: str, div: str):
     res = model.full_analysis(params, home, away, DATA["first_half_share"])
     if res is None:
         return None
+    # variant A: blend the Dixon-Coles 1X2 with an Elo-based 1X2, then tilt the
+    # expected goals so the whole score matrix follows the blended number.
+    if ELO:
+        rt = ELO.get("ratings", {}).get(div, {})
+        if home in rt and away in rt:
+            import elo as elo_mod
+            p_elo = elo_mod.elo_probs(rt[home] - rt[away], ELO["a"], ELO["b"])
+            p_dc = [res["markets"]["1x2"]["home"], res["markets"]["1x2"]["draw"], res["markets"]["1x2"]["away"]]
+            p_bl = elo_mod.blend_log_odds(p_dc, p_elo, ELO["w"])
+            lh2, la2 = model.tilt_lambdas(res["lambda_home"], res["lambda_away"], params["rho"], p_bl[0])
+            blended = model.full_analysis(params, home, away, DATA["first_half_share"], lambdas=(lh2, la2))
+            if blended:
+                blended["views"] = {"dc": p_dc, "elo": p_elo, "blend": p_bl,
+                                    "elo_ratings": {"home": rt[home], "away": rt[away]}, "w": ELO["w"]}
+                res = blended
     res["div"] = div
     res["div_name"] = dataio.DIVS[div]["name_ar"]
     _analysis_cache[key] = res

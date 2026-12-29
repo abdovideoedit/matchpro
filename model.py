@@ -301,11 +301,30 @@ def htft(m: np.ndarray, lh: float, la: float, first_half_share: float) -> dict:
     return {k: v / total for k, v in sorted(probs.items(), key=lambda x: -x[1])}
 
 
-def full_analysis(params: dict, home: str, away: str, first_half_share: float = 0.44) -> dict | None:
+def tilt_lambdas(lh: float, la: float, rho: float, target_home: float) -> tuple[float, float]:
+    """Tilt (lh, la) — keeping total goals roughly fixed — so the home-win
+    probability from the score matrix matches `target_home`.
+
+    Used to carry the Elo blend into the score matrix, so every market derived
+    from it moves with the blended 1X2 number instead of disagreeing with it.
+    """
+    lo, hi = -0.8, 0.8
+    for _ in range(28):
+        mid = (lo + hi) / 2
+        p = float(np.tril(score_matrix(lh * math.exp(mid), la * math.exp(-mid), rho), -1).sum())
+        if p < target_home:
+            lo = mid
+        else:
+            hi = mid
+    d = (lo + hi) / 2
+    return lh * math.exp(d), la * math.exp(-d)
+
+
+def full_analysis(params: dict, home: str, away: str, first_half_share: float = 0.44, lambdas=None) -> dict | None:
     eg = expected_goals(params, home, away)
     if eg is None:
         return None
-    lh, la = eg
+    lh, la = lambdas if lambdas else eg
     m = score_matrix(lh, la, params["rho"])
     res = {
         "home": home,
