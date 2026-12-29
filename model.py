@@ -73,6 +73,7 @@ def fit_division(
     priors: dict | None = None,
     prior_weight: float = PRIOR_WEIGHT,
     extra_teams=None,
+    shrink_games: float = 0.0,
 ) -> dict:
     """Fit attack/defence/home-advantage/rho for one division.
 
@@ -90,6 +91,15 @@ def fit_division(
     ag = np.array([r["ag"] for r in rows], dtype=float)
     days = np.array([(ref_date - r["date"]).days for r in rows], dtype=float)
     w = np.exp(-xi * days)
+
+    # Effective (time-weighted) games per team.  A side with a dozen top-flight
+    # matches gets a much stronger pull toward the league average than one with
+    # several seasons behind it, which is what stops a promoted team's rating
+    # running away on a short good run.
+    eff = np.zeros(n)
+    np.add.at(eff, hi, w)
+    np.add.at(eff, ai, w)
+    team_w = 1.0 + (shrink_games / np.maximum(eff, 1e-6)) if shrink_games > 0 else np.ones(n)
 
     def unpack(p):
         att = np.empty(n)
@@ -120,7 +130,7 @@ def fit_division(
         tau = np.clip(tau, 1e-10, None)
         ll += np.log(tau)
         # ridge penalty: teams with few matches get pulled toward the league average
-        pen = ridge * float(np.sum(att ** 2) + np.sum(dfn ** 2))
+        pen = ridge * float(np.sum(team_w * att ** 2) + np.sum(team_w * dfn ** 2))
         # promoted-team prior: pull a team's rating toward its lower-division rating
         if priors:
             for t, (a0, d0) in priors.items():
@@ -156,6 +166,7 @@ def fit_division(
         "ref_date": ref_date.isoformat(),
         "xi": xi,
         "ridge": ridge,
+        "shrink_games": shrink_games,
         "priors": {t: list(v) for t, v in (priors or {}).items()},
     }
 

@@ -104,7 +104,8 @@ def predict_season(season: str, matches, fh_share, hp: dict, divs=None):
         train_teams = {m["home"] for m in train} | {m["away"] for m in train}
         extra = teams_needed - train_teams  # promoted sides with no history in this division
         params = model.fit_division(
-            train, ref, xi=hp["xi"], priors=priors, prior_weight=hp["prior_weight"], extra_teams=extra
+            train, ref, xi=hp["xi"], priors=priors, prior_weight=hp["prior_weight"], extra_teams=extra,
+            shrink_games=hp.get("shrink_games", 0.0),
         )
         fits[f"{div}_{season}"] = {
             "n_train": params["n_matches"],
