@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MatchPro{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <div class="brand">Match<span>Pro</span></div>
+      <nav>
+        <a href="{{ url_for('index') }}" class="{{ 'active' if nav == 'matches' }}">الماتشات</a>
+        <a href="{{ url_for('model_page') }}" class="{{ 'active' if nav == 'model' }}">عن الموديل والاختبار</a>
+        <a href="{{ url_for('sources') }}" class="{{ 'active' if nav == 'sources' }}">البيانات والمنهجية</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer class="site">
+    MatchPro — نموذج Dixon-Coles محسوب على نتائج حقيقية من football-data.co.uk.<br>
+    أداة تحليل إحصائي فقط، مش نصيحة مراهنات، ومفيش أي ضمان لأي نتيجة.
+  </footer>
+</body>
+</html>

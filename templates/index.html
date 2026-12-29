@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}MatchPro — ماتشات قادمة حقيقية{% endblock %}
+{% block content %}
+
+<h1>تحليل الماتشات القادمة</h1>
+<p class="lead">
+  كل احتمال في الصفحة دي محسوب من نموذج Dixon-Coles مدرَّب على
+  <strong>{{ "{:,}".format(total_matches) }}</strong> ماتش حقيقي من 6 دوريات و{{ n_teams }} فريق.
+  الاختبار التاريخي اتعمل على <strong>{{ "{:,}".format(backtest.n_predictions if backtest else 0) }}</strong> ماتش ما شافهاش الموديل.
+</p>
+
+<div class="banner">
+  <strong>مصدر الماتشات:</strong> football-data.co.uk/fixtures.csv (مجاني، بدون مفتاح API) —
+  آخر تحديث: {{ fetched_at or "—" }} · عدد الماتشات القادمة المتاحة: {{ upcoming_total }}
+  {% if error %}<br><span class="neg">تعذّر تحديث الماتشات دلوقتي ({{ error }}) — الأرقام اللي تحت من آخر تحديث ناجح.</span>{% endif %}
+</div>
+
+{% if backtest and backtest.overall.roi_1x2_m2.roi is not none and backtest.overall.roi_1x2_m2.roi < 0 %}
+<div class="banner warn">
+  <strong>قبل أي حاجة:</strong> الموديل ده <strong>خسر</strong> في الاختبار التاريخي.
+  لو راهنت على كل ماتش فيه قيمة متوقعة، النتيجة كانت
+  {{ "%.1f"|format(backtest.overall.roi_1x2_m2.roi * 100) }}% على 1X2
+  ({{ "{:,}".format(backtest.overall.roi_1x2_m2.n) }} رهان)
+  و{{ "%.1f"|format(backtest.overall.roi_ou25_m2.roi * 100) }}% على أوفر/أندر 2.5.
+  دقة التوقع {{ "%.1f"|format(backtest.overall.metrics.accuracy_model * 100) }}% مقابل
+  {{ "%.1f"|format(backtest.overall.metrics.accuracy_bookmaker * 100) }}% لأسعار الإغلاق.
+  <a href="{{ url_for('model_page') }}">الأرقام كاملة هنا</a>.
+</div>
+{% endif %}
+
+{% for div in order %}
+  {% set items = groups[div] %}
+  <h2>{{ divisions[div].name_ar }} <span class="muted small">· {{ divisions[div].country_ar }} · {{ items|length }} ماتش</span></h2>
+  {% for f in items %}
+  <div class="card">
+    <div class="match-head">
+      <div>
+        <div class="teams">{{ f.home }} <span class="vs">ضد</span> {{ f.away }}</div>
+        <div class="meta">{{ f.date }} · {{ f.time or "الوقت غير محدد" }}</div>
+      </div>
+      {% if f.analysis %}
+      <div class="meta">xG: <strong class="pos">{{ "%.2f"|format(f.analysis.lambda_home) }}</strong> — <strong class="pos">{{ "%.2f"|format(f.analysis.lambda_away) }}</strong></div>
+      {% endif %}
+    </div>
+
+    {% if f.analysis %}
+      {% set m = f.analysis.markets %}
+      <div class="bars">
+        <div class="bar-box"><div class="bar-val home">{{ "%.1f"|format(m['1x2'].home * 100) }}%</div><div class="bar-lab">فوز {{ f.home }}</div></div>
+        <div class="bar-box"><div class="bar-val draw">{{ "%.1f"|format(m['1x2'].draw * 100) }}%</div><div class="bar-lab">تعادل</div></div>
+        <div class="bar-box"><div class="bar-val away">{{ "%.1f"|format(m['1x2'].away * 100) }}%</div><div class="bar-lab">فوز {{ f.away }}</div></div>
+      </div>
+
+      <div class="grid3 small" style="margin:10px 0 12px">
+        <div class="kpi"><div class="v">{{ "%.1f"|format(m.ou['2.5'].over * 100) }}%</div><div class="l">أكثر من 2.5 هدف</div></div>
+        <div class="kpi"><div class="v">{{ "%.1f"|format(m.btts.yes * 100) }}%</div><div class="l">الفريقين يسجلوا</div></div>
+        <div class="kpi"><div class="v">{{ m.cs[0].score }}</div><div class="l">أقرب نتيجة ({{ "%.1f"|format(m.cs[0].p * 100) }}%)</div></div>
+      </div>
+
+      {% if f.market %}
+      <div class="small muted" style="margin-bottom:10px">
+        سعر السوق ({{ f.odds.book }}): 1X2 =
+        <span dir="ltr">{{ f.odds.h }} / {{ f.odds.d }} / {{ f.odds.a }}</span> →
+        احتمال ضمني {{ "%.1f"|format(f.market.h * 100) }}% / {{ "%.1f"|format(f.market.d * 100) }}% / {{ "%.1f"|format(f.market.a * 100) }}%
+        (هامش السوق {{ "%.1f"|format(f.market.margin * 100) }}%)
+      </div>
+      {% endif %}
+
+      <a class="btn" href="{{ url_for('match', home=f.home, away=f.away, div=f.div, date=f.date) }}">كل الأسواق والمصفوفة</a>
+    {% else %}
+      <div class="banner bad small">الفريق مش موجود في بيانات الموديل (صاعد جديد أو اسم مختلف) — مفيش تحليل لهذا الماتش.</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% endfor %}
+
+{% if recent %}
+  <h2>دوريات مفيهاش ماتشات قادمة دلوقتي</h2>
+  <div class="banner small">
+    الدوريات دي في فترة توقف في ملف الماتشات القادمة، فبنعرض <strong>آخر ماتشات حقيقية اتلعبت</strong>
+    (مش ماتشات قادمة) — البيانات من نتائج football-data.co.uk.
+  </div>
+  {% for div, rows in recent.items() %}
+    <div class="card">
+      <div class="match-head">
+        <div class="teams">{{ divisions[div].name_ar }}</div>
+        <div class="meta">آخر ماتش في البيانات: {{ data_through[div] }}</div>
+      </div>
+      <table>
+        <thead><tr><th>التاريخ</th><th>الماتش</th><th class="num">النتيجة</th><th></th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="num">{{ r.date }}</td>
+            <td>{{ r.home }} ضد {{ r.away }}</td>
+            <td class="num">{{ r.hg }} - {{ r.ag }}</td>
+            <td><a class="small" href="{{ url_for('match', home=r.home, away=r.away, div=div, date=r.date) }}">تحليل</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% if not upcoming_total and not recent %}
+  <div class="banner bad">مفيش ماتشات قادمة ولا نتائج متاحة دلوقتي.</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ a.home }} ضد {{ a.away }} — MatchPro{% endblock %}
+{% block content %}
+
+<p class="small muted" style="margin-top:18px"><a href="{{ url_for('index') }}">→ رجوع للماتشات</a></p>
+
+<div class="card">
+  <div class="match-head">
+    <div>
+      <div class="teams">{{ a.home }} <span class="vs">ضد</span> {{ a.away }}</div>
+      <div class="meta">{{ a.div_name }}{% if date %} · {{ date }}{% endif %}{% if fixture and fixture.time %} · {{ fixture.time }}{% endif %}</div>
+    </div>
+    <div class="meta">الأهداف المتوقعة: <strong class="pos">{{ "%.2f"|format(a.lambda_home) }}</strong> — <strong class="pos">{{ "%.2f"|format(a.lambda_away) }}</strong></div>
+  </div>
+
+  {% if market %}
+  <div class="banner small" style="margin-bottom:0">
+    سعر السوق ({{ fixture.odds.book }}): <span dir="ltr">{{ fixture.odds.h }} / {{ fixture.odds.d }} / {{ fixture.odds.a }}</span>
+    → احتمال ضمني {{ "%.1f"|format(market.h * 100) }}% / {{ "%.1f"|format(market.d * 100) }}% / {{ "%.1f"|format(market.a * 100) }}%
+    · هامش السوق {{ "%.1f"|format(market.margin * 100) }}%.
+    الموديل: {{ "%.1f"|format(a.markets['1x2'].home * 100) }}% / {{ "%.1f"|format(a.markets['1x2'].draw * 100) }}% / {{ "%.1f"|format(a.markets['1x2'].away * 100) }}%.
+  </div>
+  {% endif %}
+</div>
+
+<h2>1X2 والفرصة المزدوجة</h2>
+<div class="card">
+  <div class="bars">
+    <div class="bar-box"><div class="bar-val home">{{ "%.1f"|format(a.markets['1x2'].home * 100) }}%</div><div class="bar-lab">فوز {{ a.home }}</div></div>
+    <div class="bar-box"><div class="bar-val draw">{{ "%.1f"|format(a.markets['1x2'].draw * 100) }}%</div><div class="bar-lab">تعادل</div></div>
+    <div class="bar-box"><div class="bar-val away">{{ "%.1f"|format(a.markets['1x2'].away * 100) }}%</div><div class="bar-lab">فوز {{ a.away }}</div></div>
+  </div>
+  <table>
+    <thead><tr><th>السوق</th><th class="num">الاحتمال</th><th class="num">السعر العادل</th></tr></thead>
+    <tbody>
+      <tr><td>فوز {{ a.home }}</td><td class="num">{{ "%.1f"|format(a.markets['1x2'].home * 100) }}%</td><td class="num">{{ "%.2f"|format(1 / a.markets['1x2'].home) }}</td></tr>
+      <tr><td>تعادل</td><td class="num">{{ "%.1f"|format(a.markets['1x2'].draw * 100) }}%</td><td class="num">{{ "%.2f"|format(1 / a.markets['1x2'].draw) }}</td></tr>
+      <tr><td>فوز {{ a.away }}</td><td class="num">{{ "%.1f"|format(a.markets['1x2'].away * 100) }}%</td><td class="num">{{ "%.2f"|format(1 / a.markets['1x2'].away) }}</td></tr>
+      <tr><td>1X ({{ a.home }} أو تعادل)</td><td class="num">{{ "%.1f"|format(a.markets.dc['1X'] * 100) }}%</td><td class="num">{{ "%.2f"|format(1 / a.markets.dc['1X']) }}</td></tr>
+      <tr><td>12 (مفيش تعادل)</td><td class="num">{{ "%.1f"|format(a.markets.dc['12'] * 100) }}%</td><td class="num">{{ "%.2f"|format(1 / a.markets.dc['12']) }}</td></tr>
+      <tr><td>X2 ({{ a.away }} أو تعادل)</td><td class="num">{{ "%.1f"|format(a.markets.dc['X2'] * 100) }}%</td><td class="num">{{ "%.2f"|format(1 / a.markets.dc['X2']) }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>الأهداف: أكثر/أقل</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>الخط</th><th class="num">أكثر</th><th class="num">أقل</th><th class="num">سعر أكثر</th><th class="num">سعر أقل</th></tr></thead>
+    <tbody>
+    {% for line, v in a.markets.ou.items() %}
+      <tr>
+        <td>{{ line }}</td>
+        <td class="num">{{ "%.1f"|format(v.over * 100) }}%</td>
+        <td class="num">{{ "%.1f"|format(v.under * 100) }}%</td>
+        <td class="num">{{ "%.2f"|format(1 / v.over) }}</td>
+        <td class="num">{{ "%.2f"|format(1 / v.under) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-bottom:0">السعر العادل = 1 ÷ الاحتمال، من غير أي هامش.</p>
+</div>
+
+<h2>الفريقين يسجلوا (BTTS)</h2>
+<div class="card">
+  <div class="grid2">
+    <div class="kpi"><div class="v pos">{{ "%.1f"|format(a.markets.btts.yes * 100) }}%</div><div class="l">نعم</div></div>
+    <div class="kpi"><div class="v">{{ "%.1f"|format(a.markets.btts.no * 100) }}%</div><div class="l">لا</div></div>
+  </div>
+</div>
+
+<h2>الإعاقة الآسيوية (Asian Handicap)</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>الخط ({{ a.home }})</th><th class="num">فوز</th><th class="num">تعادل/استرداد</th><th class="num">خسارة</th><th class="num">سعر عادل</th></tr></thead>
+    <tbody>
+    {% for line, v in a.markets.ah.items() %}
+      <tr>
+        <td dir="ltr">{{ line }}</td>
+        <td class="num">{{ "%.1f"|format(v.win * 100) }}%</td>
+        <td class="num">{{ "%.1f"|format(v.push * 100) }}%</td>
+        <td class="num">{{ "%.1f"|format(v.lose * 100) }}%</td>
+        <td class="num">{% if v.fair_odds %}{{ "%.2f"|format(v.fair_odds) }}{% else %}—{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-bottom:0">الخطوط الصحيحة (0، -1، +1…) فيها احتمال استرداد؛ الخطوط النصفية لأ.</p>
+</div>
+
+<h2>النتيجة الصحيحة — أعلى 8</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>النتيجة</th><th class="num">الاحتمال</th><th class="num">السعر العادل</th></tr></thead>
+    <tbody>
+    {% for cs in a.markets.cs %}
+      <tr><td dir="ltr">{{ cs.score }}</td><td class="num">{{ "%.1f"|format(cs.p * 100) }}%</td><td class="num">{{ "%.1f"|format(1 / cs.p) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>الشوط الأول / النتيجة النهائية</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>HT / FT</th><th class="num">الاحتمال</th><th class="num">السعر العادل</th></tr></thead>
+    <tbody>
+    {% for k, v in a.htft.items() %}
+      <tr><td dir="ltr">{{ k }}</td><td class="num">{{ "%.1f"|format(v * 100) }}%</td><td class="num">{{ "%.1f"|format(1 / v) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-bottom:0">
+    تقدير تقريبي: الموديل بيقسم معدل الأهداف على شوطين بنسبة ثابتة من البيانات الحقيقية، ومش بيحسب الاعتماد الحقيقي بين نتيجة الشوط الأول والشوط التاني.
+  </p>
+</div>
+
+<h2>مصفوفة النتائج (0–8)</h2>
+<div class="card" style="overflow-x:auto">
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th>{{ a.home }} \ {{ a.away }}</th>
+        {% for j in range(9) %}<th>{{ j }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for i in range(9) %}
+      <tr>
+        <th>{{ i }}</th>
+        {% for j in range(9) %}
+          {% set p = a.matrix[i][j] %}
+          <td style="background: rgba(56,189,248,{{ '%.3f'|format(p * 3.2) }})">{{ "%.2f"|format(p * 100) }}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-bottom:0">كل خانة = احتمال النتيجة (نسبة مئوية). الصفوف أهداف {{ a.home }}، الأعمدة أهداف {{ a.away }}.</p>
+</div>
+
+<div class="banner warn small">
+  الأرقام دي مخرجات نموذج إحصائي، مش ضمان. الاختبار التاريخي للموديل موجود بأرقامه في
+  <a href="{{ url_for('model_page') }}">صفحة الموديل</a>، والنتيجة إنه مش بيكسب أسعار الإغلاق.
+</div>
+
+{% endblock %}

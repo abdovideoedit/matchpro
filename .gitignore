@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+artifacts/bt_preds_*.json
+artifacts/backtest_predictions.json

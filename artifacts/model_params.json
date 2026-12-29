@@ -1,0 +1,1719 @@
+{
+ "generated_at": "2026-12-29",
+ "first_half_share": 0.44675095392676123,
+ "divisions": {
+  "E0": {
+   "name_ar": "الدوري الإنجليزي الممتاز",
+   "country_ar": "إنجلترا",
+   "tsdb": 4328
+  },
+  "E1": {
+   "name_ar": "دوري البطولة الإنجليزي",
+   "country_ar": "إنجلترا",
+   "tsdb": 4329
+  },
+  "D1": {
+   "name_ar": "الدوري الألماني",
+   "country_ar": "ألمانيا",
+   "tsdb": 4331
+  },
+  "SP1": {
+   "name_ar": "الدوري الإسباني",
+   "country_ar": "إسبانيا",
+   "tsdb": 4335
+  },
+  "I1": {
+   "name_ar": "الدوري الإيطالي",
+   "country_ar": "إيطاليا",
+   "tsdb": 4332
+  },
+  "F1": {
+   "name_ar": "الدوري الفرنسي",
+   "country_ar": "فرنسا",
+   "tsdb": 4334
+  }
+ },
+ "season_labels": {
+  "2122": "2021/22",
+  "2223": "2022/23",
+  "2324": "2023/24",
+  "2425": "2024/25",
+  "2526": "2025/26",
+  "2627": "2026/27"
+ },
+ "params": {
+  "E0": {
+   "teams": [
+    "Arsenal",
+    "Aston Villa",
+    "Bournemouth",
+    "Brentford",
+    "Brighton",
+    "Burnley",
+    "Chelsea",
+    "Coventry",
+    "Crystal Palace",
+    "Everton",
+    "Fulham",
+    "Hull",
+    "Ipswich",
+    "Leeds",
+    "Leicester",
+    "Liverpool",
+    "Luton",
+    "Man City",
+    "Man United",
+    "Newcastle",
+    "Norwich",
+    "Nott'm Forest",
+    "Sheffield United",
+    "Southampton",
+    "Sunderland",
+    "Tottenham",
+    "Watford",
+    "West Ham",
+    "Wolves"
+   ],
+   "attack": {
+    "Arsenal": 0.34096086664747766,
+    "Aston Villa": 0.25638598957566044,
+    "Bournemouth": 0.09591789989585543,
+    "Brentford": 0.21466366187385041,
+    "Brighton": 0.2573301897819778,
+    "Burnley": -0.20737965309127074,
+    "Chelsea": 0.27172675774129385,
+    "Coventry": -0.1610735690533755,
+    "Crystal Palace": 0.01877333342854303,
+    "Everton": -0.11112279659742401,
+    "Fulham": -0.11030200667327844,
+    "Hull": 0.029055687113518205,
+    "Ipswich": -0.21360107870114403,
+    "Leeds": 0.010289867146138179,
+    "Leicester": -0.26935774947527463,
+    "Liverpool": 0.2896192469248935,
+    "Luton": -0.04863250607397828,
+    "Man City": 0.4333679477926753,
+    "Man United": 0.17124566565419974,
+    "Newcastle": 0.197299560182075,
+    "Norwich": -0.20020065737707818,
+    "Nott'm Forest": -0.022518280092878883,
+    "Sheffield United": -0.21701065073652756,
+    "Southampton": -0.3931782314295622,
+    "Sunderland": -0.16735743933133698,
+    "Tottenham": -0.00217116887821732,
+    "Watford": -0.18101604996526185,
+    "West Ham": -0.014749171166051074,
+    "Wolves": -0.26696566511549885
+   },
+   "defence": {
+    "Arsenal": 0.3664084615004369,
+    "Aston Villa": -0.08612896604605401,
+    "Bournemouth": -0.09589776745692548,
+    "Brentford": -0.028034920697290345,
+    "Brighton": 0.11217170163612188,
+    "Burnley": -0.4069760078264612,
+    "Chelsea": -0.18760123883023183,
+    "Coventry": -0.5116571185026286,
+    "Crystal Palace": -0.3072823709235199,
+    "Everton": -0.08927285530404824,
+    "Fulham": -0.143499314283039,
+    "Hull": 0.18607797488973543,
+    "Ipswich": -0.4854541987444541,
+    "Leeds": 0.05867230811065191,
+    "Leicester": -0.3822860737029965,
+    "Liverpool": 0.02387667523072734,
+    "Luton": -0.3464740824321086,
+    "Man City": 0.11858176688883347,
+    "Man United": -0.23658871226509554,
+    "Newcastle": -0.10678359425762828,
+    "Norwich": -0.09495571934364501,
+    "Nott'm Forest": -0.07655526852571362,
+    "Sheffield United": -0.4804614245596497,
+    "Southampton": -0.46173446340699065,
+    "Sunderland": -0.0708748328938834,
+    "Tottenham": -0.10688558255643489,
+    "Watford": -0.07892143695949771,
+    "West Ham": -0.2636299149243142,
+    "Wolves": -0.2961282959761808
+   },
+   "home_adv": 0.21701496709790125,
+   "rho": -0.10792185880022487,
+   "n_matches": 2070,
+   "converged": true,
+   "neg_ll": 1187.2857068208968,
+   "ref_date": "2026-12-29",
+   "xi": 0.0025,
+   "ridge": 2.0
+  },
+  "E1": {
+   "teams": [
+    "Barnsley",
+    "Birmingham",
+    "Blackburn",
+    "Blackpool",
+    "Bolton",
+    "Bournemouth",
+    "Bristol City",
+    "Burnley",
+    "Cardiff",
+    "Charlton",
+    "Coventry",
+    "Derby",
+    "Fulham",
+    "Huddersfield",
+    "Hull",
+    "Ipswich",
+    "Leeds",
+    "Leicester",
+    "Lincoln",
+    "Luton",
+    "Middlesbrough",
+    "Millwall",
+    "Norwich",
+    "Nott'm Forest",
+    "Oxford",
+    "Peterboro",
+    "Plymouth",
+    "Portsmouth",
+    "Preston",
+    "QPR",
+    "Reading",
+    "Rotherham",
+    "Sheffield United",
+    "Sheffield Weds",
+    "Southampton",
+    "Stoke",
+    "Sunderland",
+    "Swansea",
+    "Watford",
+    "West Brom",
+    "West Ham",
+    "Wigan",
+    "Wolves",
+    "Wrexham"
+   ],
+   "attack": {
+    "Barnsley": -0.13720453587513015,
+    "Birmingham": 0.09342404681878448,
+    "Blackburn": -0.11500089629550526,
+    "Blackpool": -0.11049841020881397,
+    "Bolton": 0.18676136724117812,
+    "Bournemouth": -0.04352585510430002,
+    "Bristol City": -0.12854419701641134,
+    "Burnley": 0.09678127461090374,
+    "Cardiff": 0.13738288545933275,
+    "Charlton": -0.22434177694854948,
+    "Coventry": 0.32686994918626505,
+    "Derby": -0.0918735482053937,
+    "Fulham": 0.02598350783598252,
+    "Huddersfield": -0.12821976760322346,
+    "Hull": 0.04353839002062718,
+    "Ipswich": 0.30186307741265533,
+    "Leeds": 0.3523752563243758,
+    "Leicester": 0.0376133814562063,
+    "Lincoln": -0.24852738421154447,
+    "Luton": -0.17123588961077424,
+    "Middlesbrough": 0.21927657393321137,
+    "Millwall": 0.007242171692763255,
+    "Norwich": 0.24308712622016881,
+    "Nott'm Forest": -0.03775320936899277,
+    "Oxford": -0.2131700568596555,
+    "Peterboro": -0.11117817489710262,
+    "Plymouth": -0.08947289514475,
+    "Portsmouth": -0.09513423447210372,
+    "Preston": -0.14318068999121886,
+    "QPR": 0.008256716742369042,
+    "Reading": -0.12990198613634676,
+    "Rotherham": -0.23758581054290298,
+    "Sheffield United": 0.12447923444139723,
+    "Sheffield Weds": -0.35684170758367145,
+    "Southampton": 0.33121864255547784,
+    "Stoke": -0.06330949607730098,
+    "Sunderland": -0.09018969460951126,
+    "Swansea": 0.08244082592549681,
+    "Watford": -0.09737319851947059,
+    "West Brom": -0.012133019094031293,
+    "West Ham": 0.3345944691712942,
+    "Wigan": -0.17562635561824202,
+    "Wolves": 0.2348268423493716,
+    "Wrexham": 0.0638070505970855
+   },
+   "defence": {
+    "Barnsley": -0.05287410695511638,
+    "Birmingham": -0.012655106382988824,
+    "Blackburn": -0.11664349651379564,
+    "Blackpool": -0.09763107954168214,
+    "Bolton": -0.35910203890288805,
+    "Bournemouth": 0.030766364022723366,
+    "Bristol City": -0.21211095649869904,
+    "Burnley": -0.19324073443318668,
+    "Cardiff": -0.3549379820336662,
+    "Charlton": -0.10099893997970356,
+    "Coventry": 0.06498290648485279,
+    "Derby": -0.14986562527169836,
+    "Fulham": 0.01896075112228148,
+    "Huddersfield": -0.15864112960482166,
+    "Hull": -0.11552631211558126,
+    "Ipswich": 0.08650315439298227,
+    "Leeds": 0.2988292934920963,
+    "Leicester": -0.1615688311731063,
+    "Lincoln": -0.2617560934695847,
+    "Luton": -0.11955364112620731,
+    "Middlesbrough": 0.0676727751756049,
+    "Millwall": -0.04265152814414326,
+    "Norwich": -0.12897913072069145,
+    "Nott'm Forest": 0.0351367719076049,
+    "Oxford": -0.08995328526112506,
+    "Peterboro": -0.0776664184752026,
+    "Plymouth": -0.3360369412545769,
+    "Portsmouth": -0.11070353397042826,
+    "Preston": -0.21281637232689316,
+    "QPR": -0.15116444673394866,
+    "Reading": -0.12721246052292412,
+    "Rotherham": -0.24059085657014223,
+    "Sheffield United": -0.010954830715669842,
+    "Sheffield Weds": -0.36059206451460085,
+    "Southampton": -0.055923664406922764,
+    "Stoke": -0.05223980508553529,
+    "Sunderland": 0.07438325234473961,
+    "Swansea": -0.09891635520216825,
+    "Watford": -0.2771355560247724,
+    "West Brom": 0.11713968689941409,
+    "West Ham": -0.04323368126533264,
+    "Wigan": -0.048119385187086465,
+    "Wolves": 0.055744906398720304,
+    "Wrexham": -0.04166711990512569
+   },
+   "home_adv": 0.244775334856035,
+   "rho": -0.030673591711323656,
+   "n_matches": 3036,
+   "converged": true,
+   "neg_ll": 1718.698110858525,
+   "ref_date": "2026-12-29",
+   "xi": 0.0025,
+   "ridge": 2.0
+  },
+  "D1": {
+   "teams": [
+    "Augsburg",
+    "Bayern Munich",
+    "Bielefeld",
+    "Bochum",
+    "Darmstadt",
+    "Dortmund",
+    "Ein Frankfurt",
+    "Elversberg",
+    "FC Koln",
+    "Freiburg",
+    "Greuther Furth",
+    "Hamburg",
+    "Heidenheim",
+    "Hertha",
+    "Hoffenheim",
+    "Holstein Kiel",
+    "Leverkusen",
+    "M'gladbach",
+    "Mainz",
+    "Paderborn",
+    "RB Leipzig",
+    "Schalke 04",
+    "St Pauli",
+    "Stuttgart",
+    "Union Berlin",
+    "Werder Bremen",
+    "Wolfsburg"
+   ],
+   "attack": {
+    "Augsburg": 0.129074934572991,
+    "Bayern Munich": 0.6802519337323186,
+    "Bielefeld": -0.22988582924121753,
+    "Bochum": -0.26405737276558755,
+    "Darmstadt": -0.32736810492953117,
+    "Dortmund": 0.2643426325265887,
+    "Ein Frankfurt": 0.1675919381714691,
+    "Elversberg": 0.25298458594840134,
+    "FC Koln": -0.006797250536739209,
+    "Freiburg": 0.13204866627020576,
+    "Greuther Furth": -0.2255435949730875,
+    "Hamburg": -0.21764034779702177,
+    "Heidenheim": -0.14233542025138543,
+    "Hertha": -0.1885805083888467,
+    "Hoffenheim": 0.19614717814826124,
+    "Holstein Kiel": -0.050261991750742356,
+    "Leverkusen": 0.4072799037954386,
+    "M'gladbach": -0.023425676438140877,
+    "Mainz": 0.07488765021499812,
+    "Paderborn": -0.03760167540019692,
+    "RB Leipzig": 0.3789941924039044,
+    "Schalke 04": -0.42906294081413093,
+    "St Pauli": -0.4810400060910781,
+    "Stuttgart": 0.2576387317337148,
+    "Union Berlin": -0.24309430064944348,
+    "Werder Bremen": -0.018609545732306082,
+    "Wolfsburg": -0.0559377817588361
+   },
+   "defence": {
+    "Augsburg": -0.2706196742607888,
+    "Bayern Munich": 0.15953551584991263,
+    "Bielefeld": -0.022203570457186166,
+    "Bochum": -0.3282846549732429,
+    "Darmstadt": -0.3552448507968668,
+    "Dortmund": 0.18271944243830215,
+    "Ein Frankfurt": -0.2894408702246846,
+    "Elversberg": -0.3608716966073432,
+    "FC Koln": -0.20239831402520225,
+    "Freiburg": -0.07765227499132143,
+    "Greuther Furth": -0.08183660463583906,
+    "Hamburg": -0.25801103220662586,
+    "Heidenheim": -0.35627301205023465,
+    "Hertha": -0.16697535220244356,
+    "Hoffenheim": -0.26475536640453945,
+    "Holstein Kiel": -0.4150398117229596,
+    "Leverkusen": -0.014671623571856474,
+    "M'gladbach": -0.3467668878663905,
+    "Mainz": -0.245813693966183,
+    "Paderborn": -0.19471093192961023,
+    "RB Leipzig": -0.12100435642679933,
+    "Schalke 04": -0.1843582304401732,
+    "St Pauli": -0.1608551592327245,
+    "Stuttgart": -0.15476695655602313,
+    "Union Berlin": -0.3480214321735839,
+    "Werder Bremen": -0.21814443112543405,
+    "Wolfsburg": -0.29674131122751035
+   },
+   "home_adv": 0.2951807914150297,
+   "rho": -0.06313297585179614,
+   "n_matches": 1656,
+   "converged": true,
+   "neg_ll": 998.3722912516301,
+   "ref_date": "2026-12-29",
+   "xi": 0.0025,
+   "ridge": 2.0
+  },
+  "SP1": {
+   "teams": [
+    "Alaves",
+    "Almeria",
+    "Ath Bilbao",
+    "Ath Madrid",
+    "Barcelona",
+    "Betis",
+    "Cadiz",
+    "Celta",
+    "Elche",
+    "Espanol",
+    "Getafe",
+    "Girona",
+    "Granada",
+    "La Coruna",
+    "Las Palmas",
+    "Leganes",
+    "Levante",
+    "Malaga",
+    "Mallorca",
+    "Osasuna",
+    "Oviedo",
+    "Real Madrid",
+    "Santander",
+    "Sevilla",
+    "Sociedad",
+    "Valencia",
+    "Valladolid",
+    "Vallecano",
+    "Villarreal"
+   ],
+   "attack": {
+    "Alaves": 0.03492996294866055,
+    "Almeria": -0.03806488514968866,
+    "Ath Bilbao": 0.11296524546656571,
+    "Ath Madrid": 0.40383249940618854,
+    "Barcelona": 0.8338404787021857,
+    "Betis": 0.2309427254615659,
+    "Cadiz": -0.28170323296971966,
+    "Celta": -0.02065675631015259,
+    "Elche": -0.06755293098973086,
+    "Espanol": -0.10720781314068656,
+    "Getafe": -0.4672882198001238,
+    "Girona": -0.022341955173932688,
+    "Granada": -0.14574873770075447,
+    "La Coruna": -0.10511880077599202,
+    "Las Palmas": -0.19549407784215472,
+    "Leganes": -0.1160797850714395,
+    "Levante": 0.02368689651401988,
+    "Malaga": -0.25369791532758856,
+    "Mallorca": -0.07648285596509667,
+    "Osasuna": -0.09529990003229535,
+    "Oviedo": -0.4206313620791235,
+    "Real Madrid": 0.5575352829294922,
+    "Santander": 0.10479759657822524,
+    "Sevilla": 0.1265229998596715,
+    "Sociedad": 0.15958120440145124,
+    "Valencia": -0.08595132956448938,
+    "Valladolid": -0.34241527450997006,
+    "Vallecano": -0.10779843603796706,
+    "Villarreal": 0.36089937617287954
+   },
+   "defence": {
+    "Alaves": -0.07926677716079923,
+    "Almeria": -0.22127421210055148,
+    "Ath Bilbao": 0.050277059454765766,
+    "Ath Madrid": 0.11512351927613317,
+    "Barcelona": 0.218659797576946,
+    "Betis": -0.03959335325647324,
+    "Cadiz": -0.05008853329437371,
+    "Celta": -0.0063257572629322805,
+    "Elche": -0.1630604124338018,
+    "Espanol": 0.010067706035960166,
+    "Getafe": 0.07312671872415348,
+    "Girona": -0.0775620291026903,
+    "Granada": -0.25767789249531164,
+    "La Coruna": -0.17169594652328674,
+    "Las Palmas": -0.11874610174056492,
+    "Leganes": -0.08733963729719411,
+    "Levante": -0.2709905332247483,
+    "Malaga": -0.5948748916599097,
+    "Mallorca": -0.049141411902750426,
+    "Osasuna": -0.17291755199138692,
+    "Oviedo": -0.15557529011831076,
+    "Real Madrid": 0.35761222564618506,
+    "Santander": -0.5249307242907213,
+    "Sevilla": -0.11039812483475107,
+    "Sociedad": -0.2306267851618305,
+    "Valencia": -0.0641930981026476,
+    "Valladolid": -0.46532559435072535,
+    "Vallecano": -0.07393398202620148,
+    "Villarreal": 0.01429503082309993
+   },
+   "home_adv": 0.2611859336321766,
+   "rho": -0.05904737122449794,
+   "n_matches": 2072,
+   "converged": true,
+   "neg_ll": 1159.3475356381566,
+   "ref_date": "2026-12-29",
+   "xi": 0.0025,
+   "ridge": 2.0
+  },
+  "I1": {
+   "teams": [
+    "Atalanta",
+    "Bologna",
+    "Cagliari",
+    "Como",
+    "Cremonese",
+    "Empoli",
+    "Fiorentina",
+    "Frosinone",
+    "Genoa",
+    "Inter",
+    "Juventus",
+    "Lazio",
+    "Lecce",
+    "Milan",
+    "Monza",
+    "Napoli",
+    "Parma",
+    "Pisa",
+    "Roma",
+    "Salernitana",
+    "Sampdoria",
+    "Sassuolo",
+    "Spezia",
+    "Torino",
+    "Udinese",
+    "Venezia",
+    "Verona"
+   ],
+   "attack": {
+    "Atalanta": 0.31240099777179037,
+    "Bologna": 0.114350784631818,
+    "Cagliari": -0.24079748201451245,
+    "Como": 0.25992181356551264,
+    "Cremonese": -0.3083306629477979,
+    "Empoli": -0.24905377953326047,
+    "Fiorentina": 0.058017839217568576,
+    "Frosinone": 0.5096073554165992,
+    "Genoa": -0.15736936344465627,
+    "Inter": 0.6960079489285168,
+    "Juventus": 0.24939274360973973,
+    "Lazio": 0.2998464690928241,
+    "Lecce": -0.3530802737108031,
+    "Milan": 0.2925575372791258,
+    "Monza": 0.08425455631453611,
+    "Napoli": 0.17556935806578428,
+    "Parma": -0.34751782047617424,
+    "Pisa": -0.4466881989880345,
+    "Roma": 0.43228872908027544,
+    "Salernitana": -0.1753274042241151,
+    "Sampdoria": -0.19735882439192692,
+    "Sassuolo": 0.051487402568338794,
+    "Spezia": -0.17981896405049239,
+    "Torino": -0.003523150056255384,
+    "Udinese": -0.05439413459837802,
+    "Venezia": -0.4155327647004045,
+    "Verona": -0.40691071240561866
+   },
+   "defence": {
+    "Atalanta": -0.061142929207908786,
+    "Bologna": 0.014453847767158927,
+    "Cagliari": -0.14568727775700335,
+    "Como": 0.2543452498947729,
+    "Cremonese": -0.23849412373840156,
+    "Empoli": -0.19105480952320025,
+    "Fiorentina": -0.2174602896385824,
+    "Frosinone": -0.48153750808424317,
+    "Genoa": -0.14222781987346653,
+    "Inter": 0.006749563952934963,
+    "Juventus": 0.1775825198633692,
+    "Lazio": 0.08165030157878062,
+    "Lecce": -0.2432164085648674,
+    "Milan": 0.12097501954041304,
+    "Monza": -0.3643781002279516,
+    "Napoli": 0.18915400648869596,
+    "Parma": -0.17190385373824915,
+    "Pisa": -0.4327482940695539,
+    "Roma": 0.16935414563153395,
+    "Salernitana": -0.3199148008329206,
+    "Sampdoria": -0.1621812276218038,
+    "Sassuolo": -0.33301133594552185,
+    "Spezia": -0.1260925283674058,
+    "Torino": -0.18735342698472454,
+    "Udinese": -0.2397922874236942,
+    "Venezia": -0.23622042933959014,
+    "Verona": -0.23840920681409225
+   },
+   "home_adv": 0.1508009967700853,
+   "rho": 0.023101728866645705,
+   "n_matches": 2060,
+   "converged": true,
+   "neg_ll": 1131.6956157355933,
+   "ref_date": "2026-12-29",
+   "xi": 0.0025,
+   "ridge": 2.0
+  },
+  "F1": {
+   "teams": [
+    "Ajaccio",
+    "Angers",
+    "Auxerre",
+    "Bordeaux",
+    "Brest",
+    "Clermont",
+    "Le Havre",
+    "Le Mans",
+    "Lens",
+    "Lille",
+    "Lorient",
+    "Lyon",
+    "Marseille",
+    "Metz",
+    "Monaco",
+    "Montpellier",
+    "Nantes",
+    "Nice",
+    "Paris FC",
+    "Paris SG",
+    "Reims",
+    "Rennes",
+    "St Etienne",
+    "Strasbourg",
+    "Toulouse",
+    "Troyes"
+   ],
+   "attack": {
+    "Ajaccio": -0.25168801726075124,
+    "Angers": -0.33385633009028076,
+    "Auxerre": -0.1077266798373235,
+    "Bordeaux": -0.11918801537890442,
+    "Brest": 0.10276601478334262,
+    "Clermont": -0.2279614328926678,
+    "Le Havre": -0.19458327162389763,
+    "Le Mans": -0.035356707519168244,
+    "Lens": 0.28111832855693386,
+    "Lille": 0.03395187871593458,
+    "Lorient": -0.03443118801690375,
+    "Lyon": 0.1894898315573679,
+    "Marseille": 0.3706641046923339,
+    "Metz": -0.23796497277055328,
+    "Monaco": 0.28398208056177643,
+    "Montpellier": -0.2638384583301711,
+    "Nantes": -0.2926021841488479,
+    "Nice": 0.07885128671680214,
+    "Paris FC": 0.09468015970281252,
+    "Paris SG": 0.5452798073326931,
+    "Reims": -0.22466657025368453,
+    "Rennes": 0.39035687093578186,
+    "St Etienne": -0.08707445841868484,
+    "Strasbourg": 0.19663288564834,
+    "Toulouse": 0.06071557406692415,
+    "Troyes": -0.21755053672920413
+   },
+   "defence": {
+    "Ajaccio": -0.15277752439755973,
+    "Angers": -0.3023551204070365,
+    "Auxerre": -0.2007468176371953,
+    "Bordeaux": -0.10969524053962086,
+    "Brest": -0.15269226880547696,
+    "Clermont": -0.1717754006448238,
+    "Le Havre": -0.2660980700257852,
+    "Le Mans": -0.2026916038954207,
+    "Lens": 0.00864357600542141,
+    "Lille": 0.18695126195879533,
+    "Lorient": 0.03683316421217568,
+    "Lyon": 0.012031736702429484,
+    "Marseille": -0.06384516164999138,
+    "Metz": -0.4725731787207532,
+    "Monaco": -0.11070350360112795,
+    "Montpellier": -0.3771129138647033,
+    "Nantes": -0.15113967070566522,
+    "Nice": -0.13117801156417322,
+    "Paris FC": 0.06970803104838727,
+    "Paris SG": 0.28050024548700664,
+    "Reims": -0.055190728881012265,
+    "Rennes": -0.2952136013608582,
+    "St Etienne": -0.4500310337399289,
+    "Strasbourg": -0.2075242481341843,
+    "Toulouse": -0.06953175378194076,
+    "Troyes": -0.2571727936967515
+   },
+   "home_adv": 0.22758833636139536,
+   "rho": -0.015857578441839007,
+   "n_matches": 1804,
+   "converged": true,
+   "neg_ll": 944.0300596773287,
+   "ref_date": "2026-12-29",
+   "xi": 0.0025,
+   "ridge": 2.0
+  }
+ },
+ "data_through": {
+  "E0": "2026-12-27",
+  "E1": "2026-12-26",
+  "D1": "2026-12-20",
+  "SP1": "2026-12-21",
+  "I1": "2026-12-20",
+  "F1": "2026-12-13"
+ },
+ "recent_matches": {
+  "E0": [
+   {
+    "date": "2026-12-27",
+    "home": "Coventry",
+    "away": "Chelsea",
+    "hg": 1,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-27",
+    "home": "Man United",
+    "away": "Nott'm Forest",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-27",
+    "home": "Crystal Palace",
+    "away": "Arsenal",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Aston Villa",
+    "away": "Leeds",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Everton",
+    "away": "Sunderland",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Fulham",
+    "away": "Brighton",
+    "hg": 0,
+    "ag": 4
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Ipswich",
+    "away": "Brentford",
+    "hg": 0,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Tottenham",
+    "away": "Bournemouth",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Hull",
+    "away": "Liverpool",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Newcastle",
+    "away": "Man City",
+    "hg": 1,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-21",
+    "home": "Chelsea",
+    "away": "Aston Villa",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Brighton",
+    "away": "Ipswich",
+    "hg": 4,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Nott'm Forest",
+    "away": "Everton",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Sunderland",
+    "away": "Crystal Palace",
+    "hg": 2,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Arsenal",
+    "away": "Man United",
+    "hg": 3,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Brentford",
+    "away": "Newcastle",
+    "hg": 1,
+    "ag": 4
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Bournemouth",
+    "away": "Coventry",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Leeds",
+    "away": "Fulham",
+    "hg": 3,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Man City",
+    "away": "Hull",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Liverpool",
+    "away": "Tottenham",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-14",
+    "home": "Hull",
+    "away": "Tottenham",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Arsenal",
+    "away": "Bournemouth",
+    "hg": 4,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Brighton",
+    "away": "Everton",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Sunderland",
+    "away": "Nott'm Forest",
+    "hg": 2,
+    "ag": 2
+   }
+  ],
+  "E1": [
+   {
+    "date": "2026-12-26",
+    "home": "Bolton",
+    "away": "Burnley",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Sheffield United",
+    "away": "Middlesbrough",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Blackburn",
+    "away": "Birmingham",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Cardiff",
+    "away": "Millwall",
+    "hg": 0,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Charlton",
+    "away": "Southampton",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Lincoln",
+    "away": "West Brom",
+    "hg": 0,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Portsmouth",
+    "away": "Watford",
+    "hg": 4,
+    "ag": 4
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Preston",
+    "away": "Derby",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "QPR",
+    "away": "Bristol City",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Stoke",
+    "away": "Wrexham",
+    "hg": 1,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-26",
+    "home": "West Ham",
+    "away": "Norwich",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-26",
+    "home": "Wolves",
+    "away": "Swansea",
+    "hg": 2,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Birmingham",
+    "away": "West Ham",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Bristol City",
+    "away": "Cardiff",
+    "hg": 1,
+    "ag": 4
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Millwall",
+    "away": "Charlton",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Swansea",
+    "away": "Preston",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Watford",
+    "away": "Bolton",
+    "hg": 3,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Burnley",
+    "away": "Stoke",
+    "hg": 3,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Derby",
+    "away": "Lincoln",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Middlesbrough",
+    "away": "Portsmouth",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Norwich",
+    "away": "Wolves",
+    "hg": 3,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Southampton",
+    "away": "Blackburn",
+    "hg": 3,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Wrexham",
+    "away": "QPR",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-18",
+    "home": "West Brom",
+    "away": "Sheffield United",
+    "hg": 2,
+    "ag": 0
+   }
+  ],
+  "D1": [
+   {
+    "date": "2026-12-20",
+    "home": "Freiburg",
+    "away": "Stuttgart",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Union Berlin",
+    "away": "Hoffenheim",
+    "hg": 1,
+    "ag": 5
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Schalke 04",
+    "away": "M'gladbach",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Augsburg",
+    "away": "Paderborn",
+    "hg": 3,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Elversberg",
+    "away": "Hamburg",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Leverkusen",
+    "away": "Ein Frankfurt",
+    "hg": 4,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Mainz",
+    "away": "FC Koln",
+    "hg": 2,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "RB Leipzig",
+    "away": "Dortmund",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-18",
+    "home": "Bayern Munich",
+    "away": "Werder Bremen",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Mainz",
+    "away": "Freiburg",
+    "hg": 1,
+    "ag": 4
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Hoffenheim",
+    "away": "Bayern Munich",
+    "hg": 3,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Werder Bremen",
+    "away": "Leverkusen",
+    "hg": 0,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Dortmund",
+    "away": "Augsburg",
+    "hg": 4,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-12",
+    "home": "FC Koln",
+    "away": "RB Leipzig",
+    "hg": 4,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Paderborn",
+    "away": "Elversberg",
+    "hg": 1,
+    "ag": 4
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Stuttgart",
+    "away": "Union Berlin",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-12",
+    "home": "M'gladbach",
+    "away": "Ein Frankfurt",
+    "hg": 2,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-11",
+    "home": "Hamburg",
+    "away": "Schalke 04",
+    "hg": 1,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Schalke 04",
+    "away": "Dortmund",
+    "hg": 0,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Elversberg",
+    "away": "Stuttgart",
+    "hg": 5,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Augsburg",
+    "away": "FC Koln",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Freiburg",
+    "away": "Hoffenheim",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Leverkusen",
+    "away": "M'gladbach",
+    "hg": 3,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-05",
+    "home": "RB Leipzig",
+    "away": "Mainz",
+    "hg": 1,
+    "ag": 3
+   }
+  ],
+  "SP1": [
+   {
+    "date": "2026-12-21",
+    "home": "Ath Bilbao",
+    "away": "Betis",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Vallecano",
+    "away": "Malaga",
+    "hg": 3,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Celta",
+    "away": "Ath Madrid",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Alaves",
+    "away": "Elche",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Getafe",
+    "away": "Levante",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-20",
+    "home": "La Coruna",
+    "away": "Real Madrid",
+    "hg": 0,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Sevilla",
+    "away": "Santander",
+    "hg": 4,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Valencia",
+    "away": "Espanol",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Osasuna",
+    "away": "Villarreal",
+    "hg": 1,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Barcelona",
+    "away": "Sociedad",
+    "hg": 3,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-14",
+    "home": "Espanol",
+    "away": "Celta",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Ath Madrid",
+    "away": "Valencia",
+    "hg": 2,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-13",
+    "home": "La Coruna",
+    "away": "Ath Bilbao",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Sociedad",
+    "away": "Getafe",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Real Madrid",
+    "away": "Osasuna",
+    "hg": 5,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Levante",
+    "away": "Alaves",
+    "hg": 3,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Villarreal",
+    "away": "Vallecano",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Malaga",
+    "away": "Barcelona",
+    "hg": 0,
+    "ag": 6
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Betis",
+    "away": "Santander",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-11",
+    "home": "Elche",
+    "away": "Sevilla",
+    "hg": 0,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-07",
+    "home": "Sevilla",
+    "away": "Malaga",
+    "hg": 6,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Osasuna",
+    "away": "Elche",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Ath Bilbao",
+    "away": "Real Madrid",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Getafe",
+    "away": "Valencia",
+    "hg": 0,
+    "ag": 3
+   }
+  ],
+  "I1": [
+   {
+    "date": "2026-12-20",
+    "home": "Fiorentina",
+    "away": "Bologna",
+    "hg": 1,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Torino",
+    "away": "Cagliari",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Venezia",
+    "away": "Monza",
+    "hg": 1,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Genoa",
+    "away": "Udinese",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-20",
+    "home": "Atalanta",
+    "away": "Napoli",
+    "hg": 2,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Sassuolo",
+    "away": "Parma",
+    "hg": 4,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Milan",
+    "away": "Como",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-19",
+    "home": "Roma",
+    "away": "Juventus",
+    "hg": 0,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-18",
+    "home": "Frosinone",
+    "away": "Lazio",
+    "hg": 2,
+    "ag": 6
+   },
+   {
+    "date": "2026-12-18",
+    "home": "Lecce",
+    "away": "Inter",
+    "hg": 1,
+    "ag": 5
+   },
+   {
+    "date": "2026-12-14",
+    "home": "Atalanta",
+    "away": "Genoa",
+    "hg": 3,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-14",
+    "home": "Juventus",
+    "away": "Monza",
+    "hg": 1,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Lazio",
+    "away": "Roma",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Inter",
+    "away": "Torino",
+    "hg": 3,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Parma",
+    "away": "Fiorentina",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Napoli",
+    "away": "Milan",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Cagliari",
+    "away": "Venezia",
+    "hg": 0,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Lecce",
+    "away": "Sassuolo",
+    "hg": 0,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Como",
+    "away": "Bologna",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-11",
+    "home": "Udinese",
+    "away": "Frosinone",
+    "hg": 2,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-07",
+    "home": "Venezia",
+    "away": "Sassuolo",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-07",
+    "home": "Fiorentina",
+    "away": "Cagliari",
+    "hg": 3,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Genoa",
+    "away": "Torino",
+    "hg": 2,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Lazio",
+    "away": "Atalanta",
+    "hg": 2,
+    "ag": 2
+   }
+  ],
+  "F1": [
+   {
+    "date": "2026-12-13",
+    "home": "Lorient",
+    "away": "Lille",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Rennes",
+    "away": "Monaco",
+    "hg": 4,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-13",
+    "home": "Lyon",
+    "away": "Marseille",
+    "hg": 1,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Paris SG",
+    "away": "Paris FC",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Angers",
+    "away": "Strasbourg",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Brest",
+    "away": "Troyes",
+    "hg": 0,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Le Havre",
+    "away": "Le Mans",
+    "hg": 2,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-12",
+    "home": "Nice",
+    "away": "Lens",
+    "hg": 1,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-11",
+    "home": "Auxerre",
+    "away": "Toulouse",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Troyes",
+    "away": "Lyon",
+    "hg": 1,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Rennes",
+    "away": "Brest",
+    "hg": 4,
+    "ag": 3
+   },
+   {
+    "date": "2026-12-06",
+    "home": "Marseille",
+    "away": "Nice",
+    "hg": 1,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Lille",
+    "away": "Auxerre",
+    "hg": 1,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Lens",
+    "away": "Le Havre",
+    "hg": 0,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Monaco",
+    "away": "Angers",
+    "hg": 2,
+    "ag": 1
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Paris FC",
+    "away": "Le Mans",
+    "hg": 0,
+    "ag": 0
+   },
+   {
+    "date": "2026-12-05",
+    "home": "Strasbourg",
+    "away": "Lorient",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-12-04",
+    "home": "Toulouse",
+    "away": "Paris SG",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-11-29",
+    "home": "Auxerre",
+    "away": "Marseille",
+    "hg": 0,
+    "ag": 2
+   },
+   {
+    "date": "2026-11-29",
+    "home": "Toulouse",
+    "away": "Rennes",
+    "hg": 3,
+    "ag": 2
+   },
+   {
+    "date": "2026-11-29",
+    "home": "Lyon",
+    "away": "Monaco",
+    "hg": 1,
+    "ag": 3
+   },
+   {
+    "date": "2026-11-28",
+    "home": "Angers",
+    "away": "Lens",
+    "hg": 2,
+    "ag": 5
+   },
+   {
+    "date": "2026-11-28",
+    "home": "Le Havre",
+    "away": "Strasbourg",
+    "hg": 1,
+    "ag": 3
+   },
+   {
+    "date": "2026-11-28",
+    "home": "Le Mans",
+    "away": "Lille",
+    "hg": 2,
+    "ag": 1
+   }
+  ]
+ },
+ "total_matches": 12698
+}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}عن الموديل والاختبار — MatchPro{% endblock %}
+{% block content %}
+
+<h1>عن الموديل، والاختبار الحقيقي</h1>
+{% if not b %}
+  <div class="banner bad">ملف نتائج الاختبار مش موجود على السيرفر.</div>
+{% else %}
+
+<p class="lead">
+  الموديل: <strong>Dixon-Coles / بواسون ثنائي</strong> — قوة هجوم ودفاع لكل فريق، ميزة أرض الملعب،
+  تصحيح ρ للنتائج الصغيرة، ووزن زمني (كل ماتش بيخف وزنه بمرور الوقت، نصف العمر ≈ 277 يوم).
+  اتدرب على نتائج حقيقية من football-data.co.uk، واتختبر على مواسم <strong>ما شافهاش</strong>.
+</p>
+
+<div class="grid4" style="margin-bottom:16px">
+  <div class="kpi"><div class="v">{{ "{:,}".format(b.n_predictions) }}</div><div class="l">ماتش اختبار</div></div>
+  <div class="kpi"><div class="v">{{ "%.1f"|format(b.overall.metrics.accuracy_model * 100) }}%</div><div class="l">دقة الموديل (1X2)</div></div>
+  <div class="kpi"><div class="v">{{ "%.1f"|format(b.overall.metrics.accuracy_bookmaker * 100) }}%</div><div class="l">دقة أسعار الإغلاق</div></div>
+  <div class="kpi"><div class="v neg">{{ "%.1f"|format(b.overall.roi_1x2_m2.roi * 100) }}%</div><div class="l">ROI على 1X2</div></div>
+</div>
+
+{% if b.overall.metrics.logloss_diff_book_minus_model < 0 %}
+<div class="banner bad">
+  <strong>الخلاصة بصراحة:</strong> الموديل <strong>أضعف من أسعار إغلاق المراهنات</strong>.
+  LogLoss بتاعه {{ "%.3f"|format(b.overall.metrics.logloss_model) }} مقابل
+  {{ "%.3f"|format(b.overall.metrics.logloss_bookmaker) }} للسوق،
+  والفرق إحصائيًا معنوي (t = {{ "%.1f"|format(b.overall.metrics.logloss_diff_t) }}،
+  p ≈ {{ "%.1e"|format(b.overall.metrics.logloss_diff_p) }}).
+  ومع كده، راهن على كل ماتش فيه قيمة متوقعة موجبة خسر
+  {{ "%.1f"|format(b.overall.roi_1x2_m2.roi * 100) }}% على 1X2
+  و{{ "%.1f"|format(b.overall.roi_ou25_m2.roi * 100) }}% على أوفر/أندر 2.5.
+</div>
+{% else %}
+<div class="banner">
+  الموديل أفضل من السوق في LogLoss على العينة دي (فرق
+  {{ "%.3f"|format(b.overall.metrics.logloss_diff_book_minus_model) }})، لكن ده لوحده مش دليل على edge مستمر.
+</div>
+{% endif %}
+
+<h2>1) المقاييس الكلية: الموديل مقابل السوق</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>المقياس</th><th class="num">الموديل</th><th class="num">أسعار الإغلاق</th><th>الأفضل</th></tr></thead>
+    <tbody>
+      <tr><td>عدد الماتشات</td><td class="num">{{ "{:,}".format(b.overall.metrics.n_matches) }}</td><td class="num">—</td><td class="muted">—</td></tr>
+      <tr><td>دقة توقع النتيجة (1X2)</td><td class="num">{{ "%.1f"|format(b.overall.metrics.accuracy_model * 100) }}%</td><td class="num">{{ "%.1f"|format(b.overall.metrics.accuracy_bookmaker * 100) }}%</td><td>{% if b.overall.metrics.accuracy_model > b.overall.metrics.accuracy_bookmaker %}الموديل{% else %}السوق{% endif %}</td></tr>
+      <tr><td>LogLoss (أقل = أحسن)</td><td class="num">{{ "%.4f"|format(b.overall.metrics.logloss_model) }}</td><td class="num">{{ "%.4f"|format(b.overall.metrics.logloss_bookmaker) }}</td><td>{% if b.overall.metrics.logloss_model < b.overall.metrics.logloss_bookmaker %}الموديل{% else %}السوق{% endif %}</td></tr>
+      <tr><td>Brier (أقل = أحسن)</td><td class="num">{{ "%.4f"|format(b.overall.metrics.brier_model) }}</td><td class="num">{{ "%.4f"|format(b.overall.metrics.brier_bookmaker) }}</td><td>{% if b.overall.metrics.brier_model < b.overall.metrics.brier_bookmaker %}الموديل{% else %}السوق{% endif %}</td></tr>
+      <tr><td>RPS (أقل = أحسن)</td><td class="num">{{ "%.4f"|format(b.overall.metrics.rps_model) }}</td><td class="num">{{ "%.4f"|format(b.overall.metrics.rps_bookmaker) }}</td><td>{% if b.overall.metrics.rps_model < b.overall.metrics.rps_bookmaker %}الموديل{% else %}السوق{% endif %}</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-bottom:0">
+    فرق LogLoss (السوق − الموديل): {{ "%.4f"|format(b.overall.metrics.logloss_diff_book_minus_model) }} ·
+    t = {{ "%.2f"|format(b.overall.metrics.logloss_diff_t) }} ·
+    p = {{ "%.2e"|format(b.overall.metrics.logloss_diff_p) }}.
+    الفرق السالب معناه إن السوق أدق. احتمال ضمني من غير هامش (اتشال الهامش لصالح السوق).
+  </p>
+</div>
+
+<h2>2) ROI لو راهنت على كل ماتش فيه قيمة متوقعة</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>السوق</th><th>شرط الدخول</th><th class="num">عدد الرهانات</th><th class="num">ROI</th><th class="num">فاصل ثقة 95%</th><th class="num">t</th><th class="num">p</th></tr></thead>
+    <tbody>
+    {% for key, label, market in [
+        ('roi_1x2_m2', 'قيمة > 2%', '1X2'),
+        ('roi_1x2_m5', 'قيمة > 5%', '1X2'),
+        ('roi_ou25_m2', 'قيمة > 2%', 'أوفر/أندر 2.5'),
+        ('roi_ou25_m5', 'قيمة > 5%', 'أوفر/أندر 2.5')] %}
+      {% set r = b.overall[key] %}
+      <tr>
+        <td>{{ market }}</td>
+        <td class="small muted">{{ label }}</td>
+        <td class="num">{{ "{:,}".format(r.n) }}</td>
+        <td class="num {% if r.roi is not none and r.roi < 0 %}neg{% elif r.roi is not none %}pos{% endif %}">
+          {% if r.roi is none %}—{% else %}{{ "%.1f"|format(r.roi * 100) }}%{% endif %}
+        </td>
+        <td class="num small">{% if r.ci95 %}[{{ "%.1f"|format(r.ci95[0] * 100) }}% , {{ "%.1f"|format(r.ci95[1] * 100) }}%]{% else %}—{% endif %}</td>
+        <td class="num">{{ "%.2f"|format(r.t) if r.t is not none else "—" }}</td>
+        <td class="num">{{ "%.3f"|format(r.p) if r.p is not none else "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-bottom:0">
+    رهان ثابت وحدة واحدة لكل اختيار. أسعار الإغلاق الحقيقية من نفس الملفات.
+    ROI على الإعاقة الآسيوية و BTTS والنتيجة الصحيحة <strong>مش محسوب</strong> لأن الملفات مفيهاش أسعار إغلاق ليهم.
+  </p>
+</div>
+
+<h2>3) موسم بموسم</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>الموسم</th><th class="num">ماتشات</th><th class="num">دقة الموديل</th><th class="num">دقة السوق</th><th class="num">LogLoss موديل</th><th class="num">LogLoss سوق</th><th class="num">ROI 1X2</th></tr></thead>
+    <tbody>
+    {% for s, v in b.by_season.items() %}
+      <tr>
+        <td>{{ v.label }}</td>
+        <td class="num">{{ "{:,}".format(v.metrics.n_matches) }}</td>
+        <td class="num">{{ "%.1f"|format(v.metrics.accuracy_model * 100) }}%</td>
+        <td class="num">{{ "%.1f"|format(v.metrics.accuracy_bookmaker * 100) }}%</td>
+        <td class="num">{{ "%.3f"|format(v.metrics.logloss_model) }}</td>
+        <td class="num">{{ "%.3f"|format(v.metrics.logloss_bookmaker) }}</td>
+        <td class="num {% if v.roi_1x2_m2.roi is not none and v.roi_1x2_m2.roi < 0 %}neg{% endif %}">
+          {% if v.roi_1x2_m2.roi is none %}—{% else %}{{ "%.1f"|format(v.roi_1x2_m2.roi * 100) }}%{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>4) دوري بدوري</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>الدوري</th><th class="num">ماتشات</th><th class="num">دقة الموديل</th><th class="num">دقة السوق</th><th class="num">LogLoss موديل</th><th class="num">LogLoss سوق</th><th class="num">ROI 1X2</th></tr></thead>
+    <tbody>
+    {% for d, v in b.by_division.items() %}
+      <tr>
+        <td>{{ v.name_ar }}</td>
+        <td class="num">{{ "{:,}".format(v.metrics.n_matches) }}</td>
+        <td class="num">{{ "%.1f"|format(v.metrics.accuracy_model * 100) }}%</td>
+        <td class="num">{{ "%.1f"|format(v.metrics.accuracy_bookmaker * 100) }}%</td>
+        <td class="num">{{ "%.3f"|format(v.metrics.logloss_model) }}</td>
+        <td class="num">{{ "%.3f"|format(v.metrics.logloss_bookmaker) }}</td>
+        <td class="num {% if v.roi_1x2_m2.roi is not none and v.roi_1x2_m2.roi < 0 %}neg{% endif %}">
+          {% if v.roi_1x2_m2.roi is none %}—{% else %}{{ "%.1f"|format(v.roi_1x2_m2.roi * 100) }}%{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>5) معايرة الاحتمالات</h2>
+<div class="card">
+  <p class="small muted">لو الموديل قال 60% على الفريق الأقرب، المفروض يفوز في ≈60% من الحالات دي.</p>
+  <table>
+    <thead><tr><th class="num">نطاق الاحتمال</th><th class="num">عدد الحالات</th><th class="num">متوسط ما قاله الموديل</th><th class="num">اللي حصل فعلًا</th></tr></thead>
+    <tbody>
+    {% for c in b.calibration_1x2 %}
+      <tr>
+        <td class="num">{{ "%.0f"|format(c.bucket[0] * 100) }}–{{ "%.0f"|format(c.bucket[1] * 100) }}%</td>
+        <td class="num">{{ "{:,}".format(c.n) }}</td>
+        <td class="num">{{ "%.1f"|format(c.predicted * 100) }}%</td>
+        <td class="num">{{ "%.1f"|format(c.observed * 100) }}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>6) طريقة الاختبار</h2>
+<div class="card small">
+  <ul style="margin:0; padding-inline-start:18px">
+    <li>لكل موسم اختبار وكل دوري، الموديل اتدرب <strong>بس</strong> على الماتشات اللي خلصت قبل أول ماتش في الموسم ده — مفيش أي تسريب من المستقبل.</li>
+    <li>الموديل <strong>مش بيتعاد تدريبه</strong> خلال الموسم في الاختبار (ده أصعب من التطبيق الحقيقي اللي بيعيد الحساب على آخر البيانات).</li>
+    <li>الاحتمالات بتتقارن بأسعار الإغلاق الحقيقية (Bet365 close، وإلا Pinnacle close، وإلا المتوسط)، والهامش بيتشال بالتطبيع.</li>
+    <li>الدلالة الإحصائية: اختبار t على فروق LogLoss لكل ماتش، و t على ROI لكل رهان، مع فاصل ثقة 95%.</li>
+    <li>عدد الماتشات في الاختبار {{ "{:,}".format(b.n_predictions) }} — عينة كبيرة كفاية إن الفرق {{ "%.3f"|format(b.overall.metrics.logloss_diff_book_minus_model) }} يبان معنوي مش صدفة.</li>
+  </ul>
+</div>
+
+<h2>7) حدود الموديل</h2>
+<div class="card small">
+  <ul style="margin:0; padding-inline-start:18px">
+    <li>بيستخدم النتائج بس: مفيش تشكيلات، إصابات، غيابات، أو بيانات xG.</li>
+    <li>مفيش تعديل على تغيّر المدربين أو الانتقالات غير اللي بيظهر في النتائج نفسها.</li>
+    <li>HT/FT تقدير تقريبي (تقسيم ثابت للأهداف على الشوطين) مش موديل كامل للشوطين.</li>
+    <li>المصفوفة بتتوقف عند 8 أهداف لكل فريق، والباقي بيتوزع بالتطبيع.</li>
+    <li>أسعار السوق في صفحة الماتشات هي أسعار افتتاحية/حديثة من football-data.co.uk، مش أسعار لحظة الرهان.</li>
+  </ul>
+</div>
+
+{% endif %}
+{% endblock %}
