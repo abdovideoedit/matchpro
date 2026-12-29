@@ -209,10 +209,14 @@ def market_rows(analysis, fx):
     add("BTTS_Y", "الفريقين يسجلوا: نعم", m["btts"]["yes"], group="goals")
     add("BTTS_N", "الفريقين يسجلوا: لا", m["btts"]["no"], group="goals")
     ou = fx.get("ou25")
+    imp_ou = None
+    if ou:
+        inv_o, inv_u = 1.0 / ou["over"], 1.0 / ou["under"]
+        imp_ou = {"over": inv_o / (inv_o + inv_u), "under": inv_u / (inv_o + inv_u)}
     add("O1.5", "أكثر من 1.5", m["ou"]["1.5"]["over"], group="goals")
     add("U1.5", "أقل من 1.5", m["ou"]["1.5"]["under"], group="goals")
-    add("O2.5", "أكثر من 2.5", m["ou"]["2.5"]["over"], ou["over"] if ou else None, group="goals")
-    add("U2.5", "أقل من 2.5", m["ou"]["2.5"]["under"], ou["under"] if ou else None, group="goals")
+    add("O2.5", "أكثر من 2.5", m["ou"]["2.5"]["over"], ou["over"] if ou else None, imp_ou["over"] if imp_ou else None, group="goals")
+    add("U2.5", "أقل من 2.5", m["ou"]["2.5"]["under"], ou["under"] if ou else None, imp_ou["under"] if imp_ou else None, group="goals")
     add("O3.5", "أكثر من 3.5", m["ou"]["3.5"]["over"], group="goals")
     add("U3.5", "أقل من 3.5", m["ou"]["3.5"]["under"], group="goals")
     ah = fx.get("ah")

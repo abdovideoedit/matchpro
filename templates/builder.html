@@ -23,6 +23,7 @@
   </div>
   <div id="legs" style="margin-top:12px"></div>
   <div id="compound" class="small muted" style="margin-top:10px"></div>
+  <div id="ev-warn" class="banner warn small" style="display:none; margin:10px 0 0"></div>
   <div style="display:flex; gap:8px; margin-top:12px">
     <button class="btn ghost sm" id="clear">مسح الكل</button>
     <span class="small muted" id="note" style="align-self:center"></span>
@@ -79,17 +80,18 @@ function render() {
       </div>`).join('');
 
     // compounding: margin per leg, product of (1 + margin_i)
-    const margins = state.map(l => (1 / l.odds) / l.market - 1);
-    const compounded = margins.reduce((a, m) => a * (1 + m), 1) - 1;
-    const fairP = state.reduce((a, l) => a * l.market, 1);
-    const fairOdds = 1 / fairP;
+    const known = state.filter(l => l.market);
+    const margins = known.map(l => (1 / l.odds) / l.market - 1);
+    const compounded = known.length ? margins.reduce((a, m) => a * (1 + m), 1) - 1 : null;
+    const fairP = known.length ? known.reduce((a, l) => a * l.market, 1) : null;
+    const fairOdds = fairP ? 1 / fairP : null;
     const rows = [];
     let acc = 1, accP = 1;
     state.forEach((l, i) => { acc *= l.odds; accP *= l.p; rows.push(`<tr><td>${i + 1}</td><td class="num">${acc.toFixed(2)}</td><td class="num">${fmtPct(accP)}</td><td class="num">${fmtEdge(accP * acc - 1)}</td></tr>`); });
     document.getElementById('compound').innerHTML = `
       <div style="margin-bottom:8px">
-        هامش السوق المتراكم: <b class="${compounded > 0 ? 'neg' : 'pos'}">${fmtEdge(compounded)}</b>
-        · السعر العادل حسب السوق (من غير هامش): <b>${fairOdds.toFixed(2)}</b>
+        هامش السوق المتراكم: <b class="${compounded > 0 ? 'neg' : 'pos'}">${compounded === null ? '—' : fmtEdge(compounded)}</b>
+        · السعر العادل حسب السوق (من غير هامش): <b>${fairOdds === null ? '—' : fairOdds.toFixed(2)}</b>
         · سعرك الفعلي: <b>${odds.toFixed(2)}</b>
         · السعر العادل حسب الموديل: <b>${(1 / p).toFixed(2)}</b>
       </div>
@@ -98,6 +100,13 @@ function render() {
         <tbody>${rows.join('')}</tbody>
       </table>`;
     document.getElementById('note').textContent = 'القيمة المتوقعة = احتمال الموديل × السعر − 1. لو سالبة، السلة خاسرة في التوقع.';
+    const warn = document.getElementById('ev-warn');
+    if (warn) {
+      warn.style.display = 'block';
+      warn.innerHTML = ev > 0
+        ? 'القيمة المتوقعة موجبة هنا <b>بناءً على احتمالات الموديل</b> — والاختبار التاريخي بيقول إن الموديل أضعف من أسعار الإغلاق، فالفرق الموجب ده غالبًا <b>خطأ في الموديل مش فرصة حقيقية</b>.'
+        : 'القيمة المتوقعة سالبة: لو كررت السلة دي كتير، التوقع الرياضي خسارة.';
+    }
   }
 
   // match list
