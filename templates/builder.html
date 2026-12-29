@@ -19,7 +19,8 @@
     <div class="kpi"><div class="v" id="k-legs">0</div><div class="l">عدد السيلكشنات</div></div>
     <div class="kpi"><div class="v" id="k-odds">—</div><div class="l">السعر المدمج</div></div>
     <div class="kpi"><div class="v" id="k-prob">—</div><div class="l">احتمال الموديل المدمج</div></div>
-    <div class="kpi"><div class="v" id="k-ev">—</div><div class="l">القيمة المتوقعة</div></div>
+    <div class="kpi"><div class="v" id="k-ev">—</div><div class="l">القيمة المتوقعة (باحتمالات الموديل)</div></div>
+    <div class="kpi"><div class="v" id="k-mkev">—</div><div class="l">القيمة المتوقعة (باحتمالات السوق)</div></div>
   </div>
   <div id="legs" style="margin-top:12px"></div>
   <div id="compound" class="small muted" style="margin-top:10px"></div>
@@ -43,8 +44,11 @@ function save() { localStorage.setItem('mp_slip', JSON.stringify(state)); }
 function findLeg(id, key) { return state.findIndex(l => l.id === id && l.key === key); }
 function toggle(fx, leg) {
   const i = findLeg(fx.id, leg.key);
-  if (i >= 0) { state.splice(i, 1); }
-  else { state.push({ id: fx.id, key: leg.key, label: leg.label, home: fx.home, away: fx.away, league: fx.league, p: leg.p, market: leg.market, odds: leg.odds }); }
+  if (i >= 0) { state.splice(i, 1); save(); render(); return; }
+  const same = state.findIndex(l => l.id === fx.id);
+  if (same >= 0) state.splice(same, 1);
+  if (state.length >= 8) { document.getElementById('note').textContent = 'الحد الأقصى 8 سيلكشنات في السلة.'; return; }
+  state.push({ id: fx.id, key: leg.key, label: leg.label, home: fx.home, away: fx.away, league: fx.league, p: leg.p, market: leg.market, odds: leg.odds });
   save(); render();
 }
 
@@ -56,7 +60,7 @@ function render() {
   const n = state.length;
   document.getElementById('k-legs').textContent = n;
   if (!n) {
-    ['k-odds','k-prob','k-ev'].forEach(id => document.getElementById(id).textContent = '—');
+    ['k-odds','k-prob','k-ev','k-mkev'].forEach(id => document.getElementById(id).textContent = '—');
     document.getElementById('legs').innerHTML = '<div class="small muted">مفيش سيلكشنات لسه — اضغط على أي سوق تحت.</div>';
     document.getElementById('compound').innerHTML = '';
     document.getElementById('note').textContent = '';
@@ -69,6 +73,11 @@ function render() {
     const evEl = document.getElementById('k-ev');
     evEl.textContent = fmtEdge(ev);
     evEl.className = 'v ' + (ev >= 0 ? 'pos' : 'neg');
+    const qProd = state.reduce((a, l) => a * (l.market || 0), 1);
+    const mkev = qProd * odds - 1;
+    const mkevEl = document.getElementById('k-mkev');
+    mkevEl.textContent = fmtEdge(mkev);
+    mkevEl.className = 'v ' + (mkev >= 0 ? 'pos' : 'neg');
 
     document.getElementById('legs').innerHTML = state.map((l, i) => `
       <div style="display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); padding:8px 0">
