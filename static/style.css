@@ -304,3 +304,15 @@ footer.site .founder { color: var(--c-text-dim); }
   }
   .meter i { width: var(--p, 0%); }
 }
+
+/* market catalogue + the v4 comparison table: keep tables readable on a phone */
+.tag.ok { border-color: #1d6b52; color: var(--c-good); }
+.tag.no { border-color: #6b2b2b; color: #f0a0a0; }
+@media (max-width: 560px) {
+  .markets-catalogue, .cmp { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .markets-catalogue thead, .cmp thead { display: none; }
+  .markets-catalogue tr, .cmp tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--c-line-soft); }
+  .markets-catalogue td, .cmp td { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border: 0; }
+  .markets-catalogue td:first-child, .cmp td:first-child { font-weight: 600; display: block; }
+  .markets-catalogue td.small, .cmp td.small { display: block; color: var(--c-muted); }
+}

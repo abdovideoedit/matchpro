@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}كل الأسواق — MatchPro{% endblock %}
+{% block meta_description %}كل الأسواق اللي تطبيق مراهنات بيعرضها، وإيه اللي الموديل بيحسبه من بيانات مجانية وإيه اللي محتاج أسعار مدفوعة.{% endblock %}
+{% block content %}
+
+<div class="card">
+  <h1 style="margin:0 0 8px">كل الأسواق: إيه اللي بنحسبه وإيه اللي محتاج بيانات مدفوعة</h1>
+  <p class="small muted" style="margin:0">
+    الموديل بيطلع مصفوفة نتائج كاملة لكل ماتش، فمنها يقدر يحسب أي سوق متعلق بالأهداف.
+    اللي مش بيقدر يحسبه هو أي سوق محتاج بيانات مش عندنا: أسعار من كل الكتاب، إحصائيات لاعبين،
+    كروت، ركنيات، تشكيل، وإصابات.
+  </p>
+</div>
+
+<div class="banner small">
+  <b>الأسعار المجانية اللي عندنا بتغطي 1X2، وأكثر/أقل من 2.5، وخط إعاقة واحد بس.</b>
+  باقي الأسواق تحت محسوبة من مصفوفة النتائج — <b>تقدير الموديل لوحده ومفيش سعر سوق يتقارن بيه</b>،
+  ومفيش عليها «فرق» ولا قيمة متوقعة. أي سوق مكتوب جنبه «محتاج أسعار مدفوعة» مش معروض في التطبيق.
+</div>
+
+{% for group in catalogue %}
+  <h2>{{ group.name }}</h2>
+  <div class="card">
+    <table class="markets-catalogue">
+      <thead><tr><th>السوق</th><th>الحالة</th><th>الشرح</th></tr></thead>
+      <tbody>
+        {% for row in group.rows %}
+        <tr>
+          <td>{{ row.name }}</td>
+          <td>
+            {% if row.state == 'model' %}<span class="tag ok">بنحسبه</span>
+            {% elif row.state == 'market' %}<span class="tag ok">بنحسبه + سعر سوق</span>
+            {% elif row.state == 'partial' %}<span class="tag">جزئي</span>
+            {% else %}<span class="tag no">محتاج أسعار مدفوعة</span>{% endif %}
+          </td>
+          <td class="small muted">{{ row.note }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endfor %}
+
+<div class="card">
+  <h2 style="margin-top:0">ليه مش بنعرض باقي الأسواق</h2>
+  <p class="small muted" style="margin:0">
+    كل سوق بيحتاج سعر من كتاب مراهنات عشان يبقى ليه معنى (فرق، قيمة متوقعة، مقارنة).
+    من غير السعر، الرقم اللي الموديل بيطلعه تقدير لوحده — ومش هنحط أرقام من غير مصدر،
+    ولا هنسمي حاجة «فرصة» من غير سعر حقيقي يتقارن بيه.
+  </p>
+</div>
+
+{% endblock %}
