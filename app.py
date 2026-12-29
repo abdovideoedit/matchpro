@@ -1,7 +1,7 @@
-"""MatchPro — Dixon-Coles match model on real football data.
+"""MatchPro v2 — Dixon-Coles match model on real football data.
 
-Data: football-data.co.uk (historical results + closing odds) and
-football-data.co.uk/fixtures.csv (upcoming fixtures, free, no key).
+Data: football-data.co.uk (results, closing odds, upcoming fixtures),
+openfootball (big-five season schedules), TheSportsDB (Egyptian league sample).
 """
 from __future__ import annotations
 
@@ -29,7 +29,17 @@ except FileNotFoundError:  # pragma: no cover
 
 FIXTURES_URL = "https://www.football-data.co.uk/fixtures.csv"
 CACHE_SECONDS = 600
-_cache = {"ts": 0.0, "fixtures": [], "error": None, "fetched_at": None}
+_cache = {"ts": 0.0, "fixtures": [], "error": None, "fetched_at": None, "sources": {}}
+
+LEAGUES = {
+    "E0": "الدوري الإنجليزي",
+    "SP1": "الدوري الإسباني",
+    "I1": "الدوري الإيطالي",
+    "D1": "الدوري الألماني",
+    "F1": "الدوري الفرنسي",
+    "EG": "الدوري المصري",
+    "E1": "دوري البطولة الإنجليزي",
+}
 
 
 def _num(v):
@@ -40,65 +50,124 @@ def _num(v):
         return None
 
 
-def fetch_fixtures(force: bool = False) -> dict:
-    """Upcoming fixtures from football-data.co.uk (free, no key)."""
+def _fetch_football_data() -> list[dict]:
+    resp = requests.get(FIXTURES_URL, timeout=20, headers={"User-Agent": "MatchPro/2.0"})
+    resp.raise_for_status()
+    text = resp.content.decode("utf-8-sig")
+    rows = []
+    for row in csv.DictReader(io.StringIO(text)):
+        div = (row.get("Div") or "").strip()
+        if div not in dataio.DIVS:
+            continue
+        try:
+            d = datetime.strptime((row.get("Date") or "").strip(), "%d/%m/%Y").date()
+        except ValueError:
+            continue
+        odds = None
+        for pre, label in (("B365", "Bet365"), ("Avg", "متوسط السوق"), ("Max", "أفضل سعر")):
+            h, dr, a = _num(row.get(pre + "H")), _num(row.get(pre + "D")), _num(row.get(pre + "A"))
+            if h and dr and a:
+                odds = {"h": h, "d": dr, "a": a, "book": label}
+                break
+        ou = None
+        for op, up in (("B365>2.5", "B365<2.5"), ("Avg>2.5", "Avg<2.5")):
+            o, u = _num(row.get(op)), _num(row.get(up))
+            if o and u:
+                ou = {"over": o, "under": u}
+                break
+        ah = None
+        line = row.get("AHh") or row.get("AHCh") or ""
+        try:
+            line_val = float(line)
+        except ValueError:
+            line_val = None
+        if line_val is not None:
+            hh = _num(row.get("B365AHH")) or _num(row.get("AvgAHH"))
+            ha = _num(row.get("B365AHA")) or _num(row.get("AvgAHA"))
+            if hh and ha:
+                ah = {"line": line_val, "home": hh, "away": ha}
+        rows.append(
+            {
+                "div": div,
+                "date": d.isoformat(),
+                "time": (row.get("Time") or "").strip()[:5],
+                "home": (row.get("HomeTeam") or "").strip(),
+                "away": (row.get("AwayTeam") or "").strip(),
+                "source": "football-data.co.uk",
+                "odds": odds,
+                "ou25": ou,
+                "ah": ah,
+            }
+        )
+    return rows
+
+
+def fixtures() -> dict:
     now = time.time()
-    if not force and _cache["fixtures"] and now - _cache["ts"] < CACHE_SECONDS:
+    if _cache["fixtures"] and now - _cache["ts"] < CACHE_SECONDS:
         return _cache
-    fixtures = []
-    error = None
+    rows, sources, error = [], {}, None
     try:
-        resp = requests.get(FIXTURES_URL, timeout=20, headers={"User-Agent": "MatchPro/1.0"})
-        resp.raise_for_status()
-        text = resp.content.decode("utf-8-sig")
-        for row in csv.DictReader(io.StringIO(text)):
-            div = (row.get("Div") or "").strip()
-            if div not in dataio.DIVS:
-                continue
-            try:
-                d = datetime.strptime((row.get("Date") or "").strip(), "%d/%m/%Y").date()
-            except ValueError:
-                continue
-            odds = None
-            for pre in ("B365", "Avg", "Max"):
-                h, dr, a = _num(row.get(pre + "H")), _num(row.get(pre + "D")), _num(row.get(pre + "A"))
-                if h and dr and a:
-                    odds = {"h": h, "d": dr, "a": a, "book": {"B365": "Bet365", "Avg": "متوسط السوق", "Max": "أفضل سعر"}[pre]}
-                    break
-            fixtures.append(
-                {
-                    "div": div,
-                    "div_name": dataio.DIVS[div]["name_ar"],
-                    "date": d.isoformat(),
-                    "time": (row.get("Time") or "").strip(),
-                    "home": (row.get("HomeTeam") or "").strip(),
-                    "away": (row.get("AwayTeam") or "").strip(),
-                    "odds": odds,
-                }
-            )
-        fixtures.sort(key=lambda f: (f["date"], f["time"]))
-    except Exception as exc:  # network or parse failure: report, never invent
-        error = f"{type(exc).__name__}: {exc}"
+        rows = _fetch_football_data()
+        sources["football-data.co.uk/fixtures.csv"] = len(rows)
+    except Exception as exc:
+        error = f"fixtures.csv: {type(exc).__name__}"
+    try:
+        known = {d: set(p["teams"]) for d, p in DATA["params"].items()}
+        of_rows = dataio.load_openfootball(os.path.join(HERE, "data", "raw"), date.today(), known)
+        sources["openfootball"] = len(of_rows)
+        rows.extend(of_rows)
+    except Exception as exc:
+        error = (error + " | " if error else "") + f"openfootball: {type(exc).__name__}"
+    try:
+        eg = dataio.load_egypt_upcoming(os.path.join(HERE, "data", "egypt_2627.json"))
+        sources["thesportsdb (Egypt)"] = len(eg)
+        rows.extend(eg)
+    except Exception as exc:
+        error = (error + " | " if error else "") + f"egypt: {type(exc).__name__}"
+
+    # de-duplicate: same division + same pairing within 3 days (football-data wins, it has odds)
+    def key(r):
+        return (r["div"], frozenset([r["home"], r["away"]]))
+
+    rows.sort(key=lambda r: (r["date"], 0 if r.get("odds") else 1))
+    seen, uniq = {}, []
+    for r in rows:
+        k = key(r)
+        d = datetime.fromisoformat(r["date"]).date()
+        if k in seen and abs((seen[k] - d).days) <= 3:
+            continue
+        seen[k] = d
+        uniq.append(r)
+
+    uniq.sort(key=lambda r: (r["date"], r["time"]))
+    for r in uniq:
+        r["id"] = f'{r["div"]}-{r["date"]}-{abs(hash(r["home"] + r["away"])) % 100000}'
     _cache.update(
         {
             "ts": now,
-            "fixtures": fixtures,
+            "fixtures": uniq,
             "error": error,
             "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M") + " UTC",
+            "sources": sources,
         }
     )
     return _cache
 
 
-def market_probs(odds):
-    if not odds:
-        return None
+def implied(odds):
     inv = {k: 1.0 / odds[k] for k in ("h", "d", "a")}
     s = sum(inv.values())
     return {k: v / s for k, v in inv.items()} | {"margin": s - 1.0}
 
 
+_analysis_cache = {}
+
+
 def analyse(home: str, away: str, div: str):
+    key = (div, home, away)
+    if key in _analysis_cache:
+        return _analysis_cache[key]
     params = DATA["params"].get(div)
     if not params:
         return None
@@ -107,54 +176,132 @@ def analyse(home: str, away: str, div: str):
         return None
     res["div"] = div
     res["div_name"] = dataio.DIVS[div]["name_ar"]
+    _analysis_cache[key] = res
     return res
 
 
-def pct(x):
-    return f"{x * 100:.1f}%"
+def team_form(div, team):
+    return DATA["form"].get(div, {}).get(team, [])
 
 
-app.jinja_env.filters["pct"] = pct
+def h2h(div, home, away):
+    pair = "|".join(sorted([home, away]))
+    return DATA["h2h"].get(div, {}).get(pair, [])
+
+
+def market_rows(analysis, fx):
+    """Rows of (key, label, model p, market p, odds, edge) for the detail table."""
+    m = analysis["markets"]
+    rows = []
+    imp = implied(fx["odds"]) if fx.get("odds") else None
+
+    def add(key, label, p, odds=None, mkt=None, group="main"):
+        edge = (p * odds - 1.0) if odds else None
+        rows.append({"key": key, "label": label, "p": p, "market": mkt, "odds": odds, "edge": edge, "group": group})
+
+    o = fx.get("odds")
+    add("1", f"فوز {fx['home']}", m["1x2"]["home"], o["h"] if o else None, imp["h"] if imp else None)
+    add("X", "تعادل", m["1x2"]["draw"], o["d"] if o else None, imp["d"] if imp else None)
+    add("2", f"فوز {fx['away']}", m["1x2"]["away"], o["a"] if o else None, imp["a"] if imp else None)
+    add("1X", f"{fx['home']} أو تعادل", m["dc"]["1X"])
+    add("12", "مفيش تعادل", m["dc"]["12"])
+    add("X2", f"{fx['away']} أو تعادل", m["dc"]["X2"])
+    add("BTTS_Y", "الفريقين يسجلوا: نعم", m["btts"]["yes"], group="goals")
+    add("BTTS_N", "الفريقين يسجلوا: لا", m["btts"]["no"], group="goals")
+    ou = fx.get("ou25")
+    add("O1.5", "أكثر من 1.5", m["ou"]["1.5"]["over"], group="goals")
+    add("U1.5", "أقل من 1.5", m["ou"]["1.5"]["under"], group="goals")
+    add("O2.5", "أكثر من 2.5", m["ou"]["2.5"]["over"], ou["over"] if ou else None, group="goals")
+    add("U2.5", "أقل من 2.5", m["ou"]["2.5"]["under"], ou["under"] if ou else None, group="goals")
+    add("O3.5", "أكثر من 3.5", m["ou"]["3.5"]["over"], group="goals")
+    add("U3.5", "أقل من 3.5", m["ou"]["3.5"]["under"], group="goals")
+    ah = fx.get("ah")
+    for line, v in m["ah"].items():
+        odds_h = odds_a = None
+        if ah and abs(float(line) - ah["line"]) < 0.01:
+            odds_h, odds_a = ah["home"], ah["away"]
+        add(f"AH{line}", f"إعاقة {fx['home']} {line}", v["win"], odds_h, group="ah")
+        add(f"AH{line}_away", f"إعاقة {fx['away']} {float(line) * -1:+g}", v["lose"], odds_a, group="ah")
+    for cs in m["cs"][:5]:
+        add(f"CS{cs['score']}", f"نتيجة {cs['score']}", cs["p"], group="cs")
+    for key, label in (("H", f"الشوط الأول: {fx['home']}"), ("D", "الشوط الأول: تعادل"), ("A", f"الشوط الأول: {fx['away']}")):
+        p = sum(v for k, v in analysis["htft"].items() if k.startswith(key))
+        add(f"HT_{key}", label, p, group="ht")
+    return rows
+
+
+def decorate(fx):
+    a = analyse(fx["home"], fx["away"], fx["div"])
+    fx["analysis"] = a
+    fx["market"] = implied(fx["odds"]) if fx.get("odds") else None
+    fx["rows"] = market_rows(a, fx) if a else []
+    fx["best_edge"] = max((r for r in fx["rows"] if r["edge"] is not None), key=lambda r: r["edge"], default=None)
+    fx["form_home"] = team_form(fx["div"], fx["home"])
+    fx["form_away"] = team_form(fx["div"], fx["away"])
+    return fx
 
 
 @app.route("/")
 def index():
-    data = fetch_fixtures()
+    data = fixtures()
+    lg = request.args.get("lg", "ALL")
     today = date.today()
-    groups = {}
-    for f in data["fixtures"]:
-        a = analyse(f["home"], f["away"], f["div"])
-        if a is None:
-            f["unsupported"] = True
-        else:
-            f["analysis"] = a
-            f["market"] = market_probs(f["odds"])
-        groups.setdefault(f["div"], []).append(f)
+    horizon = today + timedelta(days=7)
 
-    order = [d for d in ("E0", "E1", "D1", "SP1", "I1", "F1") if d in groups]
-    recent = {}
-    for div in order:
-        if groups.get(div):
-            continue
-        recent[div] = DATA["recent_matches"].get(div, [])[:10]
+    by_league = {}
+    for fx in data["fixtures"]:
+        by_league.setdefault(fx["div"], []).append(fx)
 
-    upcoming_total = sum(len(v) for v in groups.values())
+    in_window = [f for f in data["fixtures"] if date.fromisoformat(f["date"]) <= horizon]
+    leagues = [
+        {"key": k, "name": LEAGUES.get(k, k), "count": len([f for f in in_window if f["div"] == k])}
+        for k in ("E0", "SP1", "I1", "D1", "F1", "EG", "E1")
+        if by_league.get(k)
+    ]
+
+    pool = data["fixtures"] if lg == "ALL" else by_league.get(lg, [])
+    shown = [f for f in pool if date.fromisoformat(f["date"]) <= horizon]
+    if not shown:
+        shown = pool[:8]
+    shown = shown[:80]
+    on_break = bool(shown) and date.fromisoformat(shown[0]["date"]) > horizon
+
+    for fx in shown:
+        decorate(fx)
+
+    days = {}
+    for fx in shown:
+        days.setdefault(fx["date"], []).append(fx)
+    day_list = [
+        {"date": d, "label": day_label(d, today.isoformat()), "fixtures": days[d]}
+        for d in sorted(days)
+    ]
     return render_template(
         "index.html",
-        groups=groups,
-        order=order,
-        recent=recent,
-        today=today,
+        days=day_list,
+        leagues=leagues,
+        active=lg,
         fetched_at=data["fetched_at"],
         error=data["error"],
-        upcoming_total=upcoming_total,
-        divisions=dataio.DIVS,
-        data_through=DATA["data_through"],
+        sources=data["sources"],
+        total=len(in_window),
+        shown=len(shown),
+        on_break=on_break,
         backtest=BACKTEST,
-        total_matches=DATA["total_matches"],
-        n_teams=sum(len(v["teams"]) for v in DATA["params"].values()),
         nav="matches",
+        today=today.isoformat(),
     )
+
+
+def day_label(d: str, today: str) -> str:
+    if d == today:
+        return "النهاردة"
+    td = date.today()
+    if d == (td + timedelta(days=1)).isoformat():
+        return "بكرة"
+    dt = date.fromisoformat(d)
+    days = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
+    return f"{days[dt.weekday()]} {dt.strftime('%d/%m')}"
 
 
 @app.route("/match")
@@ -167,21 +314,53 @@ def match():
     a = analyse(home, away, div)
     if a is None:
         return render_template(
-            "unsupported.html", home=home, away=away, div=div, div_name=dataio.DIVS[div]["name_ar"], nav="matches"
+            "unsupported.html", home=home, away=away, div=div,
+            div_name=dataio.DIVS[div]["name_ar"], nav="matches",
         ), 200
-    odds = None
-    for f in fetch_fixtures()["fixtures"]:
-        if f["home"] == home and f["away"] == away and f["div"] == div:
-            odds = f
-            break
+    fx = next((f for f in fixtures()["fixtures"] if f["home"] == home and f["away"] == away and f["div"] == div), None)
+    if fx:
+        decorate(fx)
+    else:
+        fx = {"home": home, "away": away, "div": div, "date": request.args.get("date", ""), "time": "",
+              "odds": None, "ou25": None, "ah": None, "market": None}
+        fx["rows"] = market_rows(a, fx)
     return render_template(
         "match.html",
         a=a,
-        fixture=odds,
-        market=market_probs(odds["odds"]) if odds else None,
-        date=request.args.get("date", ""),
+        fx=fx,
+        form_home=team_form(div, home),
+        form_away=team_form(div, away),
+        h2h=h2h(div, home, away),
         nav="matches",
     )
+
+
+@app.route("/builder")
+def builder():
+    data = fixtures()
+    horizon = date.today() + timedelta(days=10)
+    fixtures_list = []
+    for fx in [f for f in data["fixtures"] if date.fromisoformat(f["date"]) <= horizon][:60]:
+        decorate(fx)
+        legs = [r for r in fx["rows"] if r["odds"] and r["edge"] is not None and not r["key"].startswith("AH")]
+        if not legs:
+            continue
+        fixtures_list.append(
+            {
+                "id": fx["id"],
+                "div": fx["div"],
+                "league": LEAGUES.get(fx["div"], fx["div"]),
+                "date": fx["date"],
+                "time": fx["time"],
+                "home": fx["home"],
+                "away": fx["away"],
+                "legs": [
+                    {"key": r["key"], "label": r["label"], "p": r["p"], "market": r["market"], "odds": r["odds"], "edge": r["edge"]}
+                    for r in legs
+                ],
+            }
+        )
+    return render_template("builder.html", fixtures=fixtures_list, nav="builder", backtest=BACKTEST)
 
 
 @app.route("/model")
@@ -192,22 +371,31 @@ def model_page():
 @app.route("/sources")
 def sources():
     return render_template(
-        "sources.html", nav="sources", divisions=dataio.DIVS, generated=DATA["generated_at"], data_through=DATA["data_through"]
+        "sources.html", nav="sources", divisions=dataio.DIVS, generated=DATA["generated_at"],
+        data_through=DATA["data_through"], total=DATA["total_matches"], skipped=DATA["skipped"],
+        sources=fixtures()["sources"], error=fixtures()["error"],
     )
 
 
 @app.route("/healthz")
 def healthz():
-    return jsonify({"ok": True, "matches_in_model": DATA["total_matches"]})
+    return jsonify({"ok": True, "matches_in_model": DATA["total_matches"], "fixtures": len(fixtures()["fixtures"])})
 
 
 @app.route("/api/fixtures")
 def api_fixtures():
-    data = fetch_fixtures()
+    data = fixtures()
     out = []
-    for f in data["fixtures"]:
-        a = analyse(f["home"], f["away"], f["div"])
-        out.append({**{k: f[k] for k in ("div", "date", "time", "home", "away")}, "analysis": a})
+    for fx in data["fixtures"]:
+        decorate(fx)
+        out.append(
+            {
+                "id": fx["id"], "div": fx["div"], "date": fx["date"], "time": fx["time"],
+                "home": fx["home"], "away": fx["away"],
+                "model": fx["analysis"]["markets"]["1x2"] if fx["analysis"] else None,
+                "market": fx["market"],
+            }
+        )
     return jsonify({"fetched_at": data["fetched_at"], "error": data["error"], "fixtures": out})
 
 

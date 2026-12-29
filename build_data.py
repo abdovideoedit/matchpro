@@ -1,11 +1,41 @@
-"""Build the artifacts the web app serves: fitted parameters + recent results."""
+"""Build the artifacts the web app serves: fitted parameters, form, head-to-head."""
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from datetime import date
 
 import dataio
 import model
+
+MIN_MATCHES = 150
+
+
+def form_and_h2h(matches):
+    form = defaultdict(list)
+    h2h = defaultdict(list)
+    for m in sorted(matches, key=lambda r: r["date"], reverse=True):
+        d = m["date"].isoformat()
+        res_home = "W" if m["hg"] > m["ag"] else ("D" if m["hg"] == m["ag"] else "L")
+        res_away = {"W": "L", "D": "D", "L": "W"}[res_home]
+        for team, opp, ha, gf, ga, res in (
+            (m["home"], m["away"], "H", m["hg"], m["ag"], res_home),
+            (m["away"], m["home"], "A", m["ag"], m["hg"], res_away),
+        ):
+            bucket = form[(m["div"], team)]
+            if len(bucket) < 6:
+                bucket.append({"date": d, "opp": opp, "ha": ha, "gf": gf, "ga": ga, "res": res})
+        pair = "|".join(sorted([m["home"], m["away"]]))
+        bucket = h2h[(m["div"], pair)]
+        if len(bucket) < 5:
+            bucket.append({"date": d, "home": m["home"], "away": m["away"], "hg": m["hg"], "ag": m["ag"]})
+    form_out = defaultdict(dict)
+    for (div, team), rows in form.items():
+        form_out[div][team] = rows
+    h2h_out = defaultdict(dict)
+    for (div, pair), rows in h2h.items():
+        h2h_out[div][pair] = rows
+    return form_out, h2h_out
 
 
 def main():
@@ -13,30 +43,25 @@ def main():
     fh_share = dataio.first_half_share(matches)
     today = date.today()
 
-    params_by_div = {}
-    data_through = {}
+    params_by_div, data_through, skipped = {}, {}, []
     for div in dataio.DIVS:
         rows = [m for m in matches if m["div"] == div]
-        if not rows:
+        if len(rows) < MIN_MATCHES:
+            skipped.append({"div": div, "n": len(rows)})
             continue
         data_through[div] = max(m["date"] for m in rows).isoformat()
         p = model.fit_division(rows, today)
         params_by_div[div] = p
-        print(div, "fitted on", p["n_matches"], "matches, converged:", p["converged"])
+        print(div, "fitted on", p["n_matches"], "matches, teams", len(p["teams"]), flush=True)
 
+    form, h2h = form_and_h2h(matches)
     recent = {}
     for div in dataio.DIVS:
         rows = [m for m in matches if m["div"] == div]
         rows.sort(key=lambda m: m["date"], reverse=True)
         recent[div] = [
-            {
-                "date": m["date"].isoformat(),
-                "home": m["home"],
-                "away": m["away"],
-                "hg": m["hg"],
-                "ag": m["ag"],
-            }
-            for m in rows[:24]
+            {"date": m["date"].isoformat(), "home": m["home"], "away": m["away"], "hg": m["hg"], "ag": m["ag"]}
+            for m in rows[:12]
         ]
 
     payload = {
@@ -47,11 +72,15 @@ def main():
         "params": params_by_div,
         "data_through": data_through,
         "recent_matches": recent,
+        "form": form,
+        "h2h": h2h,
+        "skipped": skipped,
         "total_matches": len(matches),
+        "n_teams": sum(len(v["teams"]) for v in params_by_div.values()),
     }
     with open("artifacts/model_params.json", "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, ensure_ascii=False, indent=1)
-    print("wrote artifacts/model_params.json", len(json.dumps(payload)) // 1024, "KB")
+        json.dump(payload, fh, ensure_ascii=False)
+    print("wrote artifacts/model_params.json", len(json.dumps(payload)) // 1024, "KB; skipped", skipped)
 
 
 if __name__ == "__main__":

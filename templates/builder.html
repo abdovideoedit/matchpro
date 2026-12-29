@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}السلة التراكمية — MatchPro{% endblock %}
+{% block content %}
+
+<h1>السلة التراكمية</h1>
+<p class="lead">
+  اختار سيلكشن واحد أو أكتر من ماتشات مختلفة، والتطبيق يحسب احتمال الموديل المدمج، والسعر المدمج،
+  والقيمة المتوقعة — بما فيها لما تكون سالبة.
+</p>
+
+<div class="banner warn small">
+  <strong>قبل ما تبدأ:</strong> كل ما تضيف سيلكشن، هامش السوق بيتراكم. احتمال الموديل المتراكم بيقل بسرعة،
+  والسعر المدمج بيطلع لأنك بتجمع مخاطر مش مستقلة تمامًا. الموديل نفسه <strong>مش بيكسب</strong> في الاختبار التاريخي —
+  <a href="{{ url_for('model_page') }}">الأرقام</a>. مفيش أي كلام هنا عن أرباح مضمونة.
+</div>
+
+<div class="card plain" id="slip">
+  <div class="grid4">
+    <div class="kpi"><div class="v" id="k-legs">0</div><div class="l">عدد السيلكشنات</div></div>
+    <div class="kpi"><div class="v" id="k-odds">—</div><div class="l">السعر المدمج</div></div>
+    <div class="kpi"><div class="v" id="k-prob">—</div><div class="l">احتمال الموديل المدمج</div></div>
+    <div class="kpi"><div class="v" id="k-ev">—</div><div class="l">القيمة المتوقعة</div></div>
+  </div>
+  <div id="legs" style="margin-top:12px"></div>
+  <div id="compound" class="small muted" style="margin-top:10px"></div>
+  <div style="display:flex; gap:8px; margin-top:12px">
+    <button class="btn ghost sm" id="clear">مسح الكل</button>
+    <span class="small muted" id="note" style="align-self:center"></span>
+  </div>
+</div>
+
+<h2>اختار من الماتشات</h2>
+<div class="tabs" id="league-tabs"></div>
+<div id="matches"></div>
+
+<script>
+const FIXTURES = {{ fixtures|tojson }};
+const state = JSON.parse(localStorage.getItem('mp_slip') || '[]');
+let activeLeague = 'ALL';
+
+function save() { localStorage.setItem('mp_slip', JSON.stringify(state)); }
+function findLeg(id, key) { return state.findIndex(l => l.id === id && l.key === key); }
+function toggle(fx, leg) {
+  const i = findLeg(fx.id, leg.key);
+  if (i >= 0) { state.splice(i, 1); }
+  else { state.push({ id: fx.id, key: leg.key, label: leg.label, home: fx.home, away: fx.away, league: fx.league, p: leg.p, market: leg.market, odds: leg.odds }); }
+  save(); render();
+}
+
+function fmtPct(x) { return (x * 100).toFixed(1) + '%'; }
+function fmtEdge(x) { return (x >= 0 ? '+' : '') + (x * 100).toFixed(1) + '%'; }
+
+function render() {
+  // summary
+  const n = state.length;
+  document.getElementById('k-legs').textContent = n;
+  if (!n) {
+    ['k-odds','k-prob','k-ev'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('legs').innerHTML = '<div class="small muted">مفيش سيلكشنات لسه — اضغط على أي سوق تحت.</div>';
+    document.getElementById('compound').innerHTML = '';
+    document.getElementById('note').textContent = '';
+  } else {
+    const odds = state.reduce((a, l) => a * l.odds, 1);
+    const p = state.reduce((a, l) => a * l.p, 1);
+    const ev = p * odds - 1;
+    document.getElementById('k-odds').textContent = odds.toFixed(2);
+    document.getElementById('k-prob').textContent = fmtPct(p);
+    const evEl = document.getElementById('k-ev');
+    evEl.textContent = fmtEdge(ev);
+    evEl.className = 'v ' + (ev >= 0 ? 'pos' : 'neg');
+
+    document.getElementById('legs').innerHTML = state.map((l, i) => `
+      <div style="display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); padding:8px 0">
+        <div style="flex:1">
+          <div style="font-size:.84rem">${l.home} × ${l.away}</div>
+          <div class="small muted">${l.label} · الموديل ${fmtPct(l.p)} · سعر ${l.odds.toFixed(2)} · فرق ${fmtEdge(l.p * l.odds - 1)}</div>
+        </div>
+        <button class="btn ghost sm" onclick="removeLeg(${i})">حذف</button>
+      </div>`).join('');
+
+    // compounding: margin per leg, product of (1 + margin_i)
+    const margins = state.map(l => (1 / l.odds) / l.market - 1);
+    const compounded = margins.reduce((a, m) => a * (1 + m), 1) - 1;
+    const fairP = state.reduce((a, l) => a * l.market, 1);
+    const fairOdds = 1 / fairP;
+    const rows = [];
+    let acc = 1, accP = 1;
+    state.forEach((l, i) => { acc *= l.odds; accP *= l.p; rows.push(`<tr><td>${i + 1}</td><td class="num">${acc.toFixed(2)}</td><td class="num">${fmtPct(accP)}</td><td class="num">${fmtEdge(accP * acc - 1)}</td></tr>`); });
+    document.getElementById('compound').innerHTML = `
+      <div style="margin-bottom:8px">
+        هامش السوق المتراكم: <b class="${compounded > 0 ? 'neg' : 'pos'}">${fmtEdge(compounded)}</b>
+        · السعر العادل حسب السوق (من غير هامش): <b>${fairOdds.toFixed(2)}</b>
+        · سعرك الفعلي: <b>${odds.toFixed(2)}</b>
+        · السعر العادل حسب الموديل: <b>${(1 / p).toFixed(2)}</b>
+      </div>
+      <table>
+        <thead><tr><th>بعد كام سيلكشن</th><th class="num">السعر المتراكم</th><th class="num">احتمال الموديل</th><th class="num">القيمة المتوقعة</th></tr></thead>
+        <tbody>${rows.join('')}</tbody>
+      </table>`;
+    document.getElementById('note').textContent = 'القيمة المتوقعة = احتمال الموديل × السعر − 1. لو سالبة، السلة خاسرة في التوقع.';
+  }
+
+  // match list
+  const tabs = ['ALL', ...new Set(FIXTURES.map(f => f.div))];
+  document.getElementById('league-tabs').innerHTML = tabs.map(k => {
+    const label = k === 'ALL' ? 'كل الدوريات' : (FIXTURES.find(f => f.div === k) || {}).league || k;
+    return `<button class="tab ${k === activeLeague ? 'on' : ''}" onclick="setLeague('${k}')">${label}</button>`;
+  }).join('');
+
+  const list = FIXTURES.filter(f => activeLeague === 'ALL' || f.div === activeLeague);
+  document.getElementById('matches').innerHTML = list.map(f => `
+    <div class="card">
+      <div class="m-top"><span class="league">${f.league}</span><span class="time">${f.date} ${f.time || ''}</span></div>
+      <div class="teams-row"><div class="t">${f.home}</div><div class="xg">×</div><div class="t away">${f.away}</div></div>
+      <div class="chips" style="margin-top:10px">
+        ${f.legs.map(l => {
+          const on = findLeg(f.id, l.key) >= 0;
+          return `<button class="chip ${on ? 'edge' : ''}" style="cursor:pointer" onclick='toggleById("${f.id}","${l.key}")'>
+            ${l.label} <b>${l.odds.toFixed(2)}</b> · ${fmtPct(l.p)}</button>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function toggleById(id, key) {
+  const fx = FIXTURES.find(f => f.id === id);
+  const leg = fx.legs.find(l => l.key === key);
+  toggle(fx, leg);
+}
+function removeLeg(i) { state.splice(i, 1); save(); render(); }
+function setLeague(k) { activeLeague = k; render(); }
+document.getElementById('clear').onclick = () => { state.length = 0; save(); render(); };
+render();
+</script>
+
+{% endblock %}

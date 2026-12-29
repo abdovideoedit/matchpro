@@ -4,61 +4,54 @@
 
 <h1>البيانات والمنهجية</h1>
 
-<h2>مصادر البيانات</h2>
 <div class="card">
   <table>
-    <thead><tr><th>المصدر</th><th>إيه اللي بناخده منه</th><th>مفتاح API؟</th></tr></thead>
+    <thead><tr><th>المصدر</th><th>بناخد منه إيه</th><th>مفتاح API</th></tr></thead>
     <tbody>
-      <tr>
-        <td>football-data.co.uk/mmz4281/&lt;season&gt;/&lt;div&gt;.csv</td>
-        <td>نتائج تاريخية كاملة + الشوط الأول + أسعار الإغلاق (1X2 وأوفر/أندر 2.5)</td>
-        <td>لأ — ملفات CSV مجانية</td>
-      </tr>
-      <tr>
-        <td>football-data.co.uk/fixtures.csv</td>
-        <td>الماتشات القادمة الحقيقية + أسعار السوق</td>
-        <td>لأ — ملف CSV مجاني</td>
-      </tr>
+      <tr><td dir="ltr">football-data.co.uk/mmz4281</td><td>نتائج تاريخية + أسعار إغلاق + الشوط الأول (6 دوريات)</td><td>لأ</td></tr>
+      <tr><td dir="ltr">football-data.co.uk/fixtures.csv</td><td>ماتشات قادمة + أسعار السوق + إعاقة</td><td>لأ</td></tr>
+      <tr><td dir="ltr">openfootball/football.json</td><td>جدول مواسم كامل للدوريات الخمسة الكبرى (مواعيد وفرق)</td><td>لأ</td></tr>
+      <tr><td dir="ltr">thesportsdb.com</td><td>الدوري المصري: عينة ماتشات ونتائج (المجاني محدود)</td><td>مفتاح تجريبي عام</td></tr>
     </tbody>
   </table>
-  <p class="small muted" style="margin-bottom:0">
-    آخر ماتش في بيانات التدريب لكل دوري:
-    {% for d, dt in data_through.items() %}{{ divisions[d].name_ar }}: <span dir="ltr">{{ dt }}</span>{% if not loop.last %} · {% endif %}{% endfor %}.
-    <br>الملفات اللي اتبنت عليها النسخة الحالية: {{ generated }}.
+  <p class="small muted" style="margin:8px 0 0">
+    إجمالي الماتشات في بيانات الموديل: <strong>{{ total }}</strong> · آخر تحديث للملفات: {{ generated }}.
+    <br>آخر ماتش في بيانات كل دوري:
+    {% for d, dt in data_through.items() %}{{ divisions[d].name_ar }} <span dir="ltr">{{ dt }}</span>{% if not loop.last %} · {% endif %}{% endfor %}.
   </p>
 </div>
 
-<h2>الدوريات المدعومة</h2>
-<div class="card">
-  <table>
-    <thead><tr><th>الكود</th><th>الدوري</th><th>البلد</th></tr></thead>
-    <tbody>
-    {% for code, d in divisions.items() %}
-      <tr><td dir="ltr">{{ code }}</td><td>{{ d.name_ar }}</td><td>{{ d.country_ar }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+{% if skipped %}
+<div class="banner warn small">
+  <strong>دوريات مش داخلة الموديل:</strong>
+  {% for s in skipped %}{{ divisions[s.div].name_ar }} ({{ s.n }} ماتش متاح){% if not loop.last %} · {% endif %}{% endfor %}.
+  المجاني من TheSportsDB بيرجّع عينة صغيرة (١٠ ماتشات في الجولة، وبيرفض الطلبات السريعة)،
+  فمش كفاية لبناء تقييم فرق موثوق. عشان كده الدوري المصري بيظهر بالماتشات الحقيقية المتاحة بس، من غير أرقام موديل.
 </div>
+{% endif %}
 
-<h2>كيف يتحسب كل رقم</h2>
+<h2>الموديل</h2>
 <div class="card small">
   <ol style="margin:0; padding-inline-start:18px">
-    <li><strong>تقدير القوة:</strong> لكل فريق هجوم ودفاع، ولكل دوري ميزة أرض ملعب ومعامل ρ، بتتحسب بأقصى احتمال (MLE) على كل الماتشات السابقة، مع وزن زمني <span dir="ltr">exp(-0.0025 × عدد الأيام)</span>.</li>
-    <li><strong>الأهداف المتوقعة:</strong> <span dir="ltr">λ_home = exp(attack_home − defence_away + home_adv)</span> و <span dir="ltr">λ_away = exp(attack_away − defence_home)</span>.</li>
-    <li><strong>مصفوفة النتائج:</strong> ضرب بواسون للفريقين من 0 لـ8، مع تصحيح Dixon-Coles للنتائج 0-0 و1-0 و0-1 و1-1، وتطبيع للناتج.</li>
-    <li><strong>الأسواق:</strong> كلها مجموع خانات في المصفوفة (1X2، Double Chance، أكثر/أقل، BTTS، النتيجة الصحيحة، الإعاقة الآسيوية). HT/FT بتقسيم ثابت للأهداف على الشوطين.</li>
-    <li><strong>السعر العادل:</strong> 1 ÷ الاحتمال، من غير هامش. ده رقم مرجعي، مش عرض سعر.</li>
+    <li>لكل دوري: قوة هجوم ودفاع لكل فريق + ميزة أرض الملعب + معامل ρ (Dixon-Coles)، بتتحسب بأقصى احتمال على كل الماتشات السابقة.</li>
+    <li>وزن زمني <span dir="ltr">exp(−0.0025 × الأيام)</span> — نصف عمره ≈ 277 يوم، فالفورم القريب بيوزن أكتر.</li>
+    <li>تنظيم بسيط على تقييمات الفرق عشان العينات الصغيرة (الفرق الصاعدة) متطلعش أرقام متطرفة.</li>
+    <li>مصفوفة نتائج 0–8 لكل فريق، ومنها كل الأسواق: 1X2، Double Chance، أكثر/أقل، BTTS، النتيجة الصحيحة، الإعاقة الآسيوية، والشوط الأول.</li>
+    <li>HT/FT تقدير تقريبي (تقسيم الأهداف على الشوطين بنسبة ثابتة من البيانات)، ومكتوب كده في صفحة الماتش.</li>
   </ol>
 </div>
 
 <h2>إيه اللي مش موجود</h2>
 <div class="card small">
   <ul style="margin:0; padding-inline-start:18px">
-    <li>مفيش أي بيانات إصابات أو تشكيلات أو xG أو أخبار.</li>
-    <li>مفيش أي مصدر مدفوع أو مسجل فيه باسم حد.</li>
-    <li>مفيش أي ربط بحساب مراهنات، ومفيش أي توصية برهان.</li>
-    <li>مفيش ضمان: الموديل اتختبر وطلع أضعف من أسعار الإغلاق — <a href="{{ url_for('model_page') }}">الأرقام هنا</a>.</li>
+    <li>مفيش إصابات/تشكيلات/xG — النتائج بس.</li>
+    <li>مفيش أي مصدر مدفوع، ومفيش أي حساب مراهنات أو أتمتة لأي موقع مراهنات.</li>
+    <li>الأسعار المتاحة في الملفات هي 1X2 وأوفر/أندر 2.5 وإعاقة واحدة؛ باقي الأسواق بتظهر باحتمال الموديل بس.</li>
+    <li>الموديل خسر في الاختبار التاريخي — <a href="{{ url_for('model_page') }}">الأرقام كاملة</a>.</li>
   </ul>
 </div>
+
+{% if error %}<div class="banner bad small">آخر تحديث للماتشات فيه مشكلة: {{ error }}</div>{% endif %}
+{% if sources %}<div class="banner small">الماتشات المحمّلة دلوقتي: {% for s, n in sources.items() %}{{ s }} ({{ n }}){% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
 
 {% endblock %}

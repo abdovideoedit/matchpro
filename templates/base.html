@@ -2,18 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
   <title>{% block title %}MatchPro{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="top">
     <div class="inner">
-      <div class="brand">Match<span>Pro</span></div>
+      <div class="brand">Match<span>Pro</span><small>تحليل إحصائي · مش توصية</small></div>
       <nav>
         <a href="{{ url_for('index') }}" class="{{ 'active' if nav == 'matches' }}">الماتشات</a>
-        <a href="{{ url_for('model_page') }}" class="{{ 'active' if nav == 'model' }}">عن الموديل والاختبار</a>
-        <a href="{{ url_for('sources') }}" class="{{ 'active' if nav == 'sources' }}">البيانات والمنهجية</a>
+        <a href="{{ url_for('builder') }}" class="{{ 'active' if nav == 'builder' }}">السلة التراكمية</a>
+        <a href="{{ url_for('model_page') }}" class="{{ 'active' if nav == 'model' }}">عن الموديل</a>
       </nav>
     </div>
   </header>
@@ -23,8 +24,15 @@
   </div>
 
   <footer class="site">
-    MatchPro — نموذج Dixon-Coles محسوب على نتائج حقيقية من football-data.co.uk.<br>
-    أداة تحليل إحصائي فقط، مش نصيحة مراهنات، ومفيش أي ضمان لأي نتيجة.
+    MatchPro — Dixon-Coles على نتائج حقيقية من football-data.co.uk وopenfootball.<br>
+    أداة تحليل إحصائي فقط، مفيش ضمان لأي نتيجة، ومفيش أي ربط بحساب مراهنات.
   </footer>
+
+  <nav class="bottom-nav">
+    <a href="{{ url_for('index') }}" class="{{ 'active' if nav == 'matches' }}"><span class="ic">⚽</span>الماتشات</a>
+    <a href="{{ url_for('builder') }}" class="{{ 'active' if nav == 'builder' }}"><span class="ic">🧾</span>السلة</a>
+    <a href="{{ url_for('model_page') }}" class="{{ 'active' if nav == 'model' }}"><span class="ic">📊</span>الموديل</a>
+    <a href="{{ url_for('sources') }}" class="{{ 'active' if nav == 'sources' }}"><span class="ic">🗂️</span>البيانات</a>
+  </nav>
 </body>
 </html>
