@@ -1,17 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ fx.home }} ضد {{ fx.away }} — احتمالات {{ a.div_name }} | MatchPro<script>
-const shareText = {{ (share.text ~ " " ~ share.url)|tojson }};
-const btn = document.getElementById('copy-btn');
-if (btn) btn.addEventListener('click', async () => {
-  try {
-    if (navigator.share) { await navigator.share({ title: {{ share.title|tojson }}, text: shareText }); document.getElementById('copy-msg').textContent = 'اتفتح شير النظام.'; return; }
-    await navigator.clipboard.writeText(shareText);
-    document.getElementById('copy-msg').textContent = 'اتنسخ ✓';
-  } catch (e) {
-    document.getElementById('copy-msg').textContent = 'النسخ مش متاح في المتصفح ده — انسخ الرابط من فوق.';
-  }
-});
-</script>
+{% block title %}{{ fx.home }} ضد {{ fx.away }} — احتمالات {{ a.div_name }} | MatchPro
 
 {% endblock %}
 {% block description %}احتمالات {{ fx.home }} ضد {{ fx.away }} {{ fx.date }}: فوز {{ fx.home }} {{ "%.1f"|format(a.markets['1x2'].home * 100) }}%، تعادل {{ "%.1f"|format(a.markets['1x2'].draw * 100) }}%، فوز {{ fx.away }} {{ "%.1f"|format(a.markets['1x2'].away * 100) }}% — أكثر من 2.5: {{ "%.1f"|format(a.markets.ou['2.5'].over * 100) }}%، الفريقين يسجلوا: {{ "%.1f"|format(a.markets.btts.yes * 100) }}%. احتمالات إحصائية مش ضمان.{% endblock %}
@@ -131,5 +119,19 @@ if (btn) btn.addEventListener('click', async () => {
   «الفرق» = احتمال الموديل × السعر − 1. الفرق الموجب معناه إن الموديل أعلى من السوق في السوق ده — مش معناه إنه صح.
   الاختبار التاريخي بيقول إن الموديل <a href="{{ url_for('model_page') }}">خسران</a> على المدى الطويل.
 </div>
+
+<script>
+const shareText = {{ (share.text ~ " " ~ share.url)|tojson }};
+const btn = document.getElementById('copy-btn');
+if (btn) btn.addEventListener('click', async () => {
+  try {
+    if (navigator.share) { await navigator.share({ title: {{ share.title|tojson }}, text: shareText }); document.getElementById('copy-msg').textContent = 'اتفتح شير النظام.'; return; }
+    await navigator.clipboard.writeText(shareText);
+    document.getElementById('copy-msg').textContent = 'اتنسخ ✓';
+  } catch (e) {
+    document.getElementById('copy-msg').textContent = 'النسخ مش متاح في المتصفح ده — انسخ الرابط من فوق.';
+  }
+});
+</script>
 
 {% endblock %}
