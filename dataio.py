@@ -25,6 +25,11 @@ DIVS = {
     "F1": {"name_ar": "الدوري الفرنسي", "country_ar": "فرنسا", "flag": "🇫🇷", "order": 5},
     "E1": {"name_ar": "دوري البطولة الإنجليزي", "country_ar": "إنجلترا", "flag": "🏴", "order": 6},
     "EG": {"name_ar": "الدوري المصري الممتاز", "country_ar": "مصر", "flag": "🇪🇬", "order": 0},
+    # second divisions: training data only (promoted-team priors), not shown as tabs
+    "SP2": {"name_ar": "الدرجة الثانية الإسبانية", "country_ar": "إسبانيا", "flag": "🇪🇸", "order": 91, "hidden": True},
+    "I2": {"name_ar": "الدرجة الثانية الإيطالية", "country_ar": "إيطاليا", "flag": "🇮🇹", "order": 92, "hidden": True},
+    "D2": {"name_ar": "الدرجة الثانية الألمانية", "country_ar": "ألمانيا", "flag": "🇩🇪", "order": 93, "hidden": True},
+    "F2": {"name_ar": "الدرجة الثانية الفرنسية", "country_ar": "فرنسا", "flag": "🇫🇷", "order": 94, "hidden": True},
 }
 
 SEASON_LABEL = {

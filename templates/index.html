@@ -28,7 +28,7 @@
   </div>
   {% for f in day.fixtures %}
   <a href="{{ url_for('match', home=f.home, away=f.away, div=f.div, date=f.date) }}" style="color:inherit">
-  <div class="card">
+  <div class="card reveal" style="--i:{{ loop.index0 }}">
     <div class="m-top">
       <span class="league">{{ f.analysis.div_name if f.analysis else f.div }}</span>
       <span class="src">· {{ f.source }}</span>
@@ -44,9 +44,9 @@
     {% if f.analysis %}
       {% set m = f.analysis.markets['1x2'] %}
       <div class="bars">
-        <div class="bar h"><div class="v">{{ "%.0f"|format(m.home * 100) }}%</div><div class="l">فوز {{ f.home }}</div>{% if f.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(f.odds.h) }}</div>{% endif %}</div>
-        <div class="bar d"><div class="v">{{ "%.0f"|format(m.draw * 100) }}%</div><div class="l">تعادل</div>{% if f.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(f.odds.d) }}</div>{% endif %}</div>
-        <div class="bar a"><div class="v">{{ "%.0f"|format(m.away * 100) }}%</div><div class="l">فوز {{ f.away }}</div>{% if f.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(f.odds.a) }}</div>{% endif %}</div>
+        <div class="bar h"><div class="v">{{ "%.0f"|format(m.home * 100) }}%</div><div class="l">فوز {{ f.home }}</div>{% if f.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(f.odds.h) }}</div>{% endif %}<div class="meter"><i style="--p:{{ '%.0f'|format(m.home * 100) }}%;--i:{{ loop.index0 }}"></i></div></div>
+        <div class="bar d"><div class="v">{{ "%.0f"|format(m.draw * 100) }}%</div><div class="l">تعادل</div>{% if f.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(f.odds.d) }}</div>{% endif %}<div class="meter"><i style="--p:{{ '%.0f'|format(m.draw * 100) }}%;--i:{{ loop.index0 }}"></i></div></div>
+        <div class="bar a"><div class="v">{{ "%.0f"|format(m.away * 100) }}%</div><div class="l">فوز {{ f.away }}</div>{% if f.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(f.odds.a) }}</div>{% endif %}<div class="meter"><i style="--p:{{ '%.0f'|format(m.away * 100) }}%;--i:{{ loop.index0 }}"></i></div></div>
       </div>
 
       <div class="chips">
@@ -54,7 +54,7 @@
         <span class="chip">يسجلوا <b>{{ "%.0f"|format(f.analysis.markets.btts.yes * 100) }}%</b></span>
         <span class="chip">أقرب نتيجة <b dir="ltr">{{ f.analysis.markets.cs[0].score }}</b></span>
         {% if f.best_edge and f.best_edge.edge is not none and f.best_edge.edge|abs > 0.25 %}
-          <span class="chip warn">الموديل بعيد عن السوق في {{ f.best_edge.label }} <b>{{ "%+.0f"|format(f.best_edge.edge * 100) }}%</b> — مؤشر خطأ في الموديل</span>
+          <span class="chip warn">فرق كبير بين الموديل والسوق في {{ f.best_edge.label }} (الموديل {{ "أعلى" if f.best_edge.edge > 0 else "أقل" }} بـ {{ "%.0f"|format((f.best_edge.edge * 100) | abs) }}%) — الفرق ده مؤشر إن الموديل غلط، مش فرصة</span>
         {% endif %}
         {% if not f.odds %}<span class="chip">مفيش سعر سوق للماتش ده</span>{% endif %}
       </div>

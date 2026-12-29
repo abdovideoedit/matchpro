@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -45,12 +46,19 @@ def main():
 
     params_by_div, data_through, skipped = {}, {}, []
     for div in dataio.DIVS:
+        if dataio.DIVS[div].get("hidden"):
+            continue
         rows = [m for m in matches if m["div"] == div]
         if len(rows) < MIN_MATCHES:
             skipped.append({"div": div, "n": len(rows)})
             continue
         data_through[div] = max(m["date"] for m in rows).isoformat()
-        p = model.fit_division(rows, today)
+        hp = json.load(open("artifacts/hyperparams.json", encoding="utf-8")) if os.path.exists("artifacts/hyperparams.json") else {}
+        xi = hp.get("xi", model.XI_DEFAULT)
+        shrink = hp.get("shrink", model.PRIOR_SHRINK)
+        teams = {m["home"] for m in rows} | {m["away"] for m in rows}
+        priors = model.build_priors(matches, div, today, teams, xi=xi, shrink=shrink)
+        p = model.fit_division(rows, today, xi=xi, priors=priors)
         params_by_div[div] = p
         print(div, "fitted on", p["n_matches"], "matches, teams", len(p["teams"]), flush=True)
 

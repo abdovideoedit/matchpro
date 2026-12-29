@@ -52,10 +52,14 @@ function toggle(fx, leg) {
   save(); render();
 }
 
-function fmtPct(x) { return (x * 100).toFixed(1) + '%'; }
-function fmtEdge(x) { return (x >= 0 ? '+' : '') + (x * 100).toFixed(1) + '%'; }
+function fmtPct(x) { return '\u2066' + (x * 100).toFixed(1) + '%' + '\u2069'; }
+function fmtEdge(x) { return '\u2066' + (x >= 0 ? '+' : '') + (x * 100).toFixed(1) + '%' + '\u2069'; }
 
 function render() {
+  const slipEl = document.getElementById('slip');
+  slipEl.classList.remove('pulse');
+  void slipEl.offsetWidth;
+  slipEl.classList.add('pulse');
   // summary
   const n = state.length;
   document.getElementById('k-legs').textContent = n;

@@ -38,6 +38,35 @@
 </div>
 {% endif %}
 
+<h2>اللي اتغير في النسخة الحالية (v3)</h2>
+<div class="card small">
+  <ol style="margin:0; padding-inline-start:18px">
+    <li><strong>الفرق الصاعدة بقت لها تقييم من الأول:</strong> زمان أي ماتش فيه فريق صاعد كان بيتشال من الاختبار لأنه مفيهوش تقييم.
+      دلوقتي الفريق الصاعد بيبدأ من تقدير الدرجة اللي تحته (أو من متوسط الدوري لو التقدير مش موجود).</li>
+    <li><strong>اختيار قوة الانحلال الزمني (xi) بالتحقق:</strong> جرّبت 12 تركيبة على موسم 2023/24 (مش من مواسم الاختبار)،
+      والاختيار وقع على <span dir="ltr">xi = {{ "%.4f"|format(b.protocol.hyperparameters.xi) }}</span>
+      و<span dir="ltr">shrink = {{ "%.1f"|format(b.protocol.hyperparameters.shrink) }}</span>.</li>
+    <li><strong>النتيجة اللي لازم تتقال:</strong> نقل تقييم الفريق من الدرجة الأدنى (shrink > 0) كان <em>أسوأ</em> من متوسط الدوري،
+      فالاختيار طلع صفر — يعني الفريق الصاعد بيبدأ من متوسط الدوري مش من تقييم الدرجة اللي تحته. ده اللي البيانات قالته.</li>
+    <li><strong>معايرة الاحتمالات:</strong> درجة حرارة (temperature) لكل سوق بتتحسب على توقعات الموسم اللي قبله خارج العينة، وبعدين بتتطبق على موسم الاختبار.
+      لـ 1X2 طلعت قريبة من 1 (الموديل مش مبالغ في ثقته)، ولـ أوفر/أندر 2.5 طلعت بين 1.3 و2.0 (يعني الموديل كان واثق زيادة واتعدّل).</li>
+    <li><strong>عينة الاختبار كبرت:</strong> من 4,852 لـ 5,638 ماتش — الـ786 الزيادة هي ماتشات الفرق الصاعدة اللي كانت بتتشال قبل كده. مش تحسين في الموديل، ده تصحيح لعيب في القياس.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">نفس الماتشات القديمة: v2 مقابل v3</h3>
+  <table>
+    <thead><tr><th>النسخة</th><th class="num">ماتشات</th><th class="num">الدقة</th><th class="num">LogLoss</th></tr></thead>
+    <tbody>
+      <tr><td>v2 (المنشورة قبل كده)</td><td class="num">{{ "{:,}".format(b.comparison.v2_published.n) }}</td><td class="num">{{ "%.2f"|format(b.comparison.v2_published.accuracy * 100) }}%</td><td class="num">{{ "%.4f"|format(b.comparison.v2_published.logloss) }}</td></tr>
+      <tr><td>v3 على نفس الـ4,852</td><td class="num">{{ "{:,}".format(b.comparison.v3_on_v2_sample.n) }}</td><td class="num">{{ "%.2f"|format(b.comparison.v3_on_v2_sample.accuracy * 100) }}%</td><td class="num">{{ "%.4f"|format(b.comparison.v3_on_v2_sample.logloss) }}</td></tr>
+      <tr><td>v3 على العينة الكاملة</td><td class="num">{{ "{:,}".format(b.comparison.v3_on_full_sample.n) }}</td><td class="num">{{ "%.2f"|format(b.comparison.v3_on_full_sample.accuracy * 100) }}%</td><td class="num">{{ "%.4f"|format(b.comparison.v3_on_full_sample.logloss) }}</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin:8px 0 0">التحسن على نفس الماتشات طفيف ({{ "%+.2f"|format((b.comparison.v3_on_v2_sample.accuracy - b.comparison.v2_published.accuracy) * 100) }} نقطة دقة، {{ "%+.4f"|format(b.comparison.v3_on_v2_sample.logloss - b.comparison.v2_published.logloss) }} LogLoss) — ولسه بعيد عن السوق.</p>
+</div>
+
 <h2>1) المقاييس الكلية: الموديل مقابل السوق</h2>
 <div class="card">
   <table>

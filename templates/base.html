@@ -3,19 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1220">
+  <meta name="theme-color" content="#0a1120">
   <title>{% block title %}MatchPro{% endblock %}</title>
   <meta name="description" content="{% block description %}احتمالات ماتشات حقيقية بنموذج Dixon-Coles: 1X2، أكثر/أقل، الفريقين يسجلوا، الإعاقة، النتيجة الصحيحة — مع مقارنة بأسعار السوق.{% endblock %}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
   <meta property="og:description" content="{{ self.description() }}">
+  <meta name="author" content="Abdelrahman Mohammed">
   {% block og_extra %}{% endblock %}
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2338bdf8'/%3E%3Cpath d='M9 29V13l6 8 6-8v16' fill='none' stroke='%2306121f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='26' r='3.6' fill='%2306121f'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="top">
     <div class="inner">
-      <div class="brand">Match<span>Pro</span><small>تحليل إحصائي · مش توصية</small></div>
+      <a class="brand" href="{{ url_for('index') }}" aria-label="MatchPro — الصفحة الرئيسية">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="mp-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#mp-grad)"/>
+          <path d="M9 29V13l6 8 6-8v16" fill="none" stroke="#06121f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="29" cy="26" r="3.6" fill="#06121f"/>
+          <path d="M25.6 26h6.8M29 22.6v6.8" stroke="#38bdf8" stroke-width="1.1" opacity=".85"/>
+        </svg>
+        <div class="name">Match<span>Pro</span><small class="by">by Abdelrahman Mohammed</small></div>
+      </a>
       <nav>
         <a href="{{ url_for('index') }}" class="{{ 'active' if nav == 'matches' }}">الماتشات</a>
         <a href="{{ url_for('builder') }}" class="{{ 'active' if nav == 'builder' }}">السلة التراكمية</a>
@@ -30,7 +45,8 @@
   </div>
 
   <footer class="site">
-    MatchPro — Dixon-Coles على نتائج حقيقية من football-data.co.uk وopenfootball.<br>
+    <div class="founder">MatchPro — فكرة وتصميم <strong>عبد الرحمن محمد</strong> (Abdelrahman Mohammed)</div>
+    Dixon-Coles على نتائج حقيقية من football-data.co.uk وopenfootball.<br>
     أداة تحليل إحصائي فقط، مفيش ضمان لأي نتيجة، ومفيش أي ربط بحساب مراهنات.
   </footer>
 

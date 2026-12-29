@@ -27,12 +27,52 @@ def _tau_matrix_correction(lh: np.ndarray, la: np.ndarray, rho: float) -> np.nda
     return t
 
 
+SECOND_DIV = {"E0": "E1", "SP1": "SP2", "I1": "I2", "D1": "D2", "F1": "F2"}
+PRIOR_WEIGHT = 10.0
+PRIOR_SHRINK = 0.6
+MIN_TOP_MATCHES = 20
+
+
+def build_priors(all_matches, div, ref_date, teams_needed, xi=XI_DEFAULT, shrink=PRIOR_SHRINK):
+    """Priors for teams with little top-division history, from the division below.
+
+    A promoted side has no top-flight record, so its rating used to start at the
+    league average and drift on a handful of results.  Here its rating from the
+    division below (relative to that division's average) is carried over,
+    shrunk toward the top-division average by `shrink`.
+    """
+    second = SECOND_DIV.get(div)
+    if not second:
+        return {}
+    top = [m for m in all_matches if m["div"] == div and m["date"] < ref_date]
+    counts: dict[str, int] = {}
+    for m in top:
+        counts[m["home"]] = counts.get(m["home"], 0) + 1
+        counts[m["away"]] = counts.get(m["away"], 0) + 1
+    low = [m for m in all_matches if m["div"] == second and m["date"] < ref_date]
+    if len(low) < 200:
+        return {}
+    p2 = fit_division(low, ref_date, xi=xi)
+    att2, def2 = p2["attack"], p2["defence"]
+    mean_att = sum(att2.values()) / len(att2)
+    mean_def = sum(def2.values()) / len(def2)
+    priors = {}
+    for t in teams_needed:
+        if counts.get(t, 0) >= MIN_TOP_MATCHES or t not in att2:
+            continue
+        priors[t] = (shrink * (att2[t] - mean_att), shrink * (def2[t] - mean_def))
+    return priors
+
+
 def fit_division(
     rows: list[dict],
     ref_date: date,
     xi: float = XI_DEFAULT,
     maxiter: int = 500,
     ridge: float = RIDGE_DEFAULT,
+    priors: dict | None = None,
+    prior_weight: float = PRIOR_WEIGHT,
+    extra_teams=None,
 ) -> dict:
     """Fit attack/defence/home-advantage/rho for one division.
 
@@ -40,7 +80,7 @@ def fit_division(
     ref_date: weights decay back from this date; only rows before it are used.
     """
     rows = [r for r in rows if r["date"] < ref_date]
-    teams = sorted({r["home"] for r in rows} | {r["away"] for r in rows})
+    teams = sorted({r["home"] for r in rows} | {r["away"] for r in rows} | set(extra_teams or ()))
     idx = {t: i for i, t in enumerate(teams)}
     n = len(teams)
 
@@ -81,6 +121,13 @@ def fit_division(
         ll += np.log(tau)
         # ridge penalty: teams with few matches get pulled toward the league average
         pen = ridge * float(np.sum(att ** 2) + np.sum(dfn ** 2))
+        # promoted-team prior: pull a team's rating toward its lower-division rating
+        if priors:
+            for t, (a0, d0) in priors.items():
+                k = idx.get(t)
+                if k is None:
+                    continue
+                pen += prior_weight * ((att[k] - a0) ** 2 + (dfn[k] - d0) ** 2)
         return -float(np.sum(w * ll)) + pen
 
     p0 = np.zeros(2 * n + 1)
@@ -109,6 +156,7 @@ def fit_division(
         "ref_date": ref_date.isoformat(),
         "xi": xi,
         "ridge": ridge,
+        "priors": {t: list(v) for t, v in (priors or {}).items()},
     }
 
 

@@ -1,24 +1,19 @@
-"""Walk-forward backtest against real closing odds.
+"""Walk-forward backtest for MatchPro v3.
 
 Protocol
 --------
-For every test season and division the model is fitted ONLY on matches that
-finished before that season's first match in that division.  It then predicts
-every match of that season.  Nothing from the test season is used in fitting,
-and the model is not refitted during the season: a strict, harder setup.
+* The model for a test season is fitted ONLY on matches that finished before
+  that season's first match, using the same division plus (for the top flights)
+  the division below, so promoted sides carry a prior instead of starting empty.
+* No in-season refitting.
+* Odds are closing prices from football-data.co.uk (Bet365 close, else Pinnacle
+  close, else average close), normalised to remove the margin.
+* Calibration: a single temperature per market is fitted on the previous
+  season's out-of-sample predictions and applied to the test season.
 
-Odds are the closing prices stored in the football-data.co.uk files (Bet365
-closing, else Pinnacle closing, else average closing).  Implied probabilities
-are normalised to remove the bookmaker margin, which flatters the bookmaker in
-the accuracy comparison.
-
-ROI is measured only where closing prices exist in the data: 1X2 and
-Over/Under 2.5.  Asian handicap, BTTS and correct score have no closing prices
-in these files, so no ROI is claimed for them.
-
-Run one season at a time (a full run does not fit in a single command window):
-    python3 backtest.py 2425 2526 2627      # any subset
-    python3 backtest.py --merge             # aggregate what is on disk
+    python3 backtest.py tune            # pick xi / prior shrink on 2023/24
+    python3 backtest.py 2324 2425 ...   # predict a season
+    python3 backtest.py --merge         # aggregate + calibrate + metrics
 """
 from __future__ import annotations
 
@@ -29,11 +24,13 @@ import sys
 from datetime import date
 
 import numpy as np
+from scipy.optimize import minimize_scalar
 
 import dataio
 import model
 
 ART = "artifacts"
+HP = os.path.join(ART, "hyperparams.json")
 
 
 def implied(odds: dict):
@@ -65,30 +62,139 @@ def outcome_index(hg: int, ag: int) -> int:
 
 def summarise(bets: list[float]) -> dict:
     if not bets:
-        return {"n": 0, "roi": None, "sd": None, "t": None, "p": None, "ci95": None, "profit": None}
+        return {"n": 0, "roi": None, "sd": None, "t": None, "p": None, "ci95": None}
     a = np.array(bets, dtype=float)
     n = len(a)
     mean = float(a.mean())
     sd = float(a.std(ddof=1)) if n > 1 else 0.0
     se = sd / math.sqrt(n) if n > 1 else float("nan")
     t = float(mean / se) if se and se > 0 else None
-    p = float(math.erfc(abs(t) / math.sqrt(2))) if t is not None else None
     return {
         "n": n,
         "roi": mean,
         "sd": sd,
         "t": t,
-        "p": p,
+        "p": float(math.erfc(abs(t) / math.sqrt(2))) if t is not None else None,
         "ci95": [mean - 1.96 * se, mean + 1.96 * se] if n > 1 else None,
-        "profit": float(a.sum()),
     }
 
 
-def metrics(rows: list[dict]):
+def load_hp() -> dict:
+    if os.path.exists(HP):
+        return json.load(open(HP, encoding="utf-8"))
+    return {"xi": model.XI_DEFAULT, "shrink": model.PRIOR_SHRINK, "prior_weight": model.PRIOR_WEIGHT}
+
+
+def predict_season(season: str, matches, fh_share, hp: dict, divs=None):
+    rows, fits = [], {}
+    for div in dataio.DIVS:
+        if dataio.DIVS[div].get("hidden"):
+            continue
+        if divs and div not in divs:
+            continue
+        test_rows = [m for m in matches if m["div"] == div and m["season"] == season]
+        if not test_rows:
+            continue
+        ref = min(m["date"] for m in test_rows)
+        train = [m for m in matches if m["div"] == div and m["date"] < ref]
+        if len(train) < 200:
+            continue
+        teams_needed = {m["home"] for m in test_rows} | {m["away"] for m in test_rows}
+        priors = model.build_priors(matches, div, ref, teams_needed, xi=hp["xi"], shrink=hp["shrink"])
+        train_teams = {m["home"] for m in train} | {m["away"] for m in train}
+        extra = teams_needed - train_teams  # promoted sides with no history in this division
+        params = model.fit_division(
+            train, ref, xi=hp["xi"], priors=priors, prior_weight=hp["prior_weight"], extra_teams=extra
+        )
+        fits[f"{div}_{season}"] = {
+            "n_train": params["n_matches"],
+            "converged": params["converged"],
+            "n_priors": len(priors),
+            "n_extra_teams": len(extra),
+            "priors": {k: [round(v[0], 3), round(v[1], 3)] for k, v in priors.items()},
+        }
+        for m in test_rows:
+            res = model.full_analysis(params, m["home"], m["away"], fh_share)
+            if res is None:
+                continue
+            mk = res["markets"]
+            rows.append(
+                {
+                    "season": season,
+                    "div": div,
+                    "date": m["date"].isoformat(),
+                    "home": m["home"],
+                    "away": m["away"],
+                    "hg": m["hg"],
+                    "ag": m["ag"],
+                    "p1x2": [mk["1x2"]["home"], mk["1x2"]["draw"], mk["1x2"]["away"]],
+                    "p_over25": mk["ou"]["2.5"]["over"],
+                    "outcome": outcome_index(m["hg"], m["ag"]),
+                    "over25": 1 if (m["hg"] + m["ag"]) > 2.5 else 0,
+                    "odds_1x2": m["odds_1x2"],
+                    "odds_ou25": m["odds_ou25"],
+                }
+            )
+    return rows, fits
+
+
+# ---------- calibration ---------------------------------------------------
+def fit_temperature_1x2(rows) -> float:
+    """Single temperature T>0 minimising 1X2 log-loss of p**(1/T)."""
+    data = [(np.array(r["p1x2"], dtype=float), r["outcome"]) for r in rows if r["odds_1x2"]]
+    if len(data) < 200:
+        return 1.0
+
+    def nll(T):
+        T = max(T, 1e-3)
+        total = 0.0
+        for p, y in data:
+            q = np.power(np.clip(p, 1e-9, 1), 1.0 / T)
+            q = q / q.sum()
+            total -= math.log(max(q[y], 1e-12))
+        return total / len(data)
+
+    res = minimize_scalar(nll, bounds=(0.4, 3.0), method="bounded")
+    return float(res.x)
+
+
+def fit_temperature_binary(rows) -> float:
+    data = [(r["p_over25"], r["over25"]) for r in rows if r["odds_ou25"]]
+    if len(data) < 200:
+        return 1.0
+
+    def nll(T):
+        T = max(T, 1e-3)
+        total = 0.0
+        for p, y in data:
+            p = min(max(p, 1e-6), 1 - 1e-6)
+            logit = math.log(p / (1 - p)) / T
+            q = 1 / (1 + math.exp(-logit))
+            total -= math.log(max(q if y == 1 else 1 - q, 1e-12))
+        return total / len(data)
+
+    res = minimize_scalar(nll, bounds=(0.4, 3.0), method="bounded")
+    return float(res.x)
+
+
+def apply_temperature(rows, T3: float, T2: float):
+    out = []
+    for r in rows:
+        p = np.array(r["p1x2"], dtype=float) ** (1.0 / T3)
+        p = p / p.sum()
+        p2 = min(max(r["p_over25"], 1e-6), 1 - 1e-6)
+        logit = math.log(p2 / (1 - p2)) / T2
+        q = 1 / (1 + math.exp(-logit))
+        out.append({**r, "p1x2_cal": [float(x) for x in p], "p_over25_cal": float(q)})
+    return out
+
+
+# ---------- metrics -------------------------------------------------------
+def metrics(rows, key="p1x2"):
     rows = [r for r in rows if r["odds_1x2"]]
     if not rows:
         return None
-    p = np.array([r["p1x2"] for r in rows])
+    p = np.array([r[key] for r in rows])
     y = np.array([r["outcome"] for r in rows])
     bm = np.array([[q["h"], q["d"], q["a"]] for q in (implied(r["odds_1x2"])[0] for r in rows)])
     d = np.array([logloss3(bm[i], y[i]) - logloss3(p[i], y[i]) for i in range(len(y))])
@@ -109,179 +215,175 @@ def metrics(rows: list[dict]):
     }
 
 
-def bet_sim(rows, margin, market="1x2"):
+def bet_sim(rows, margin, market="1x2", key="p1x2"):
     bets = []
     for r in rows:
         if market == "1x2":
             odds = r["odds_1x2"]
             if not odds:
                 continue
-            prices, probs, won = [odds["h"], odds["d"], odds["a"]], r["p1x2"], r["outcome"]
+            prices, probs, win_idx = [odds["h"], odds["d"], odds["a"]], r[key], r["outcome"]
         else:
             odds = r["odds_ou25"]
             if not odds:
                 continue
             prices = [odds["over"], odds["under"]]
-            probs = [r["p_over25"], 1.0 - r["p_over25"]]
-            won = 1 - r["over25"]  # index of the winning side: 0=over, 1=under
+            p = r["p_over25"] if key == "p_over25" else r["p_over25_cal"]
+            probs = [p, 1.0 - p]
+            win_idx = 1 - r["over25"]
         for i, (pr, o) in enumerate(zip(probs, prices)):
             if pr * o - 1.0 > margin:
-                bets.append((o - 1.0) if i == won else -1.0)
+                bets.append((o - 1.0) if i == win_idx else -1.0)
     return summarise(bets)
 
 
-def run_season(season: str, matches, fh_share, xi=model.XI_DEFAULT):
-    out = []
-    fits = {}
-    for div in dataio.DIVS:
-        test_rows = [m for m in matches if m["div"] == div and m["season"] == season]
-        if not test_rows:
-            continue
-        ref = min(m["date"] for m in test_rows)
-        train = [m for m in matches if m["div"] == div and m["date"] < ref]
-        if len(train) < 200:
-            continue
-        params = model.fit_division(train, ref, xi=xi)
-        fits[f"{div}_{season}"] = {
-            "n_train": params["n_matches"],
-            "converged": params["converged"],
-            "home_adv": params["home_adv"],
-            "rho": params["rho"],
-            "n_teams": len(params["teams"]),
-        }
-        for m in test_rows:
-            res = model.full_analysis(params, m["home"], m["away"], fh_share)
-            if res is None:
-                continue
-            mk = res["markets"]
-            out.append(
-                {
-                    "season": season,
-                    "div": div,
-                    "date": m["date"].isoformat(),
-                    "home": m["home"],
-                    "away": m["away"],
-                    "hg": m["hg"],
-                    "ag": m["ag"],
-                    "p1x2": [mk["1x2"]["home"], mk["1x2"]["draw"], mk["1x2"]["away"]],
-                    "p_over25": mk["ou"]["2.5"]["over"],
-                    "p_btts": mk["btts"]["yes"],
-                    "outcome": outcome_index(m["hg"], m["ag"]),
-                    "over25": 1 if (m["hg"] + m["ag"]) > 2.5 else 0,
-                    "btts": 1 if (m["hg"] > 0 and m["ag"] > 0) else 0,
-                    "odds_1x2": m["odds_1x2"],
-                    "odds_ou25": m["odds_ou25"],
-                }
-            )
-    return out, fits
+def finalize(all_rows, fits, seasons, hp, fh_share):
+    # rolling calibration: each season calibrated on the previous season's predictions
+    by_season_rows = {s: [r for r in all_rows if r["season"] == s] for s in seasons}
+    calib = {}
+    calibrated_rows = []
+    prev = None
+    for s in sorted(seasons):
+        rows = by_season_rows[s]
+        if prev is not None and len(prev) > 300:
+            T3 = fit_temperature_1x2(prev)
+            T2 = fit_temperature_binary(prev)
+        else:
+            T3 = T2 = 1.0
+        calib[s] = {"T_1x2": T3, "T_ou25": T2, "fitted_on": prev[0]["season"] if prev else None}
+        calibrated_rows.extend(apply_temperature(rows, T3, T2))
+        prev = rows
 
+    test_seasons = [s for s in sorted(seasons) if s in ("2425", "2526", "2627")]
+    test_rows = [r for r in calibrated_rows if r["season"] in test_seasons]
 
-def finalize(rows: list[dict], fits: dict, seasons: list[str], fh_share: float, xi: float) -> dict:
     by_season = {}
-    for season in seasons:
-        srows = [r for r in rows if r["season"] == season]
-        by_season[season] = {
-            "label": dataio.SEASON_LABEL.get(season, season),
-            "metrics": metrics(srows),
-            "roi_1x2_m2": bet_sim(srows, 0.02, "1x2"),
-            "roi_1x2_m5": bet_sim(srows, 0.05, "1x2"),
-            "roi_ou25_m2": bet_sim(srows, 0.02, "ou25"),
-            "roi_ou25_m5": bet_sim(srows, 0.05, "ou25"),
+    for s in test_seasons:
+        rs = [r for r in test_rows if r["season"] == s]
+        by_season[s] = {
+            "label": dataio.SEASON_LABEL.get(s, s),
+            "metrics": metrics(rs),
+            "metrics_raw": metrics(rs, "p1x2"),
+            "roi_1x2_m2": bet_sim(rs, 0.02, "1x2", "p1x2_cal"),
+            "roi_1x2_m5": bet_sim(rs, 0.05, "1x2", "p1x2_cal"),
+            "roi_ou25_m2": bet_sim(rs, 0.02, "ou25", "p_over25_cal"),
+            "roi_ou25_m5": bet_sim(rs, 0.05, "ou25", "p_over25_cal"),
+            "roi_1x2_m2_raw": bet_sim(rs, 0.02, "1x2", "p1x2"),
+            "roi_ou25_m2_raw": bet_sim(rs, 0.02, "ou25", "p_over25"),
         }
+
     by_div = {}
     for div in dataio.DIVS:
-        drows = [r for r in rows if r["div"] == div]
+        if dataio.DIVS[div].get("hidden"):
+            continue
+        rs = [r for r in test_rows if r["div"] == div]
+        if not rs:
+            continue
         by_div[div] = {
             "name_ar": dataio.DIVS[div]["name_ar"],
-            "metrics": metrics(drows),
-            "roi_1x2_m2": bet_sim(drows, 0.02, "1x2"),
-            "roi_1x2_m5": bet_sim(drows, 0.05, "1x2"),
+            "metrics": metrics(rs),
+            "metrics_raw": metrics(rs, "p1x2"),
+            "roi_1x2_m2": bet_sim(rs, 0.02, "1x2", "p1x2_cal"),
         }
-    calib = []
+
+    calib_table = []
     for lo in np.arange(0.30, 0.95, 0.05):
         hi = lo + 0.05
-        sel = [r for r in rows if lo <= max(r["p1x2"]) < hi and r["odds_1x2"]]
+        sel = [r for r in test_rows if lo <= max(r["p1x2_cal"]) < hi and r["odds_1x2"]]
         if not sel:
             continue
-        hits = sum(1 for r in sel if r["p1x2"].index(max(r["p1x2"])) == r["outcome"])
-        calib.append(
+        hits = sum(1 for r in sel if r["p1x2_cal"].index(max(r["p1x2_cal"])) == r["outcome"])
+        calib_table.append(
             {
                 "bucket": [round(float(lo), 2), round(float(hi), 2)],
                 "n": len(sel),
-                "predicted": float(np.mean([max(r["p1x2"]) for r in sel])),
+                "predicted": float(np.mean([max(r["p1x2_cal"]) for r in sel])),
                 "observed": hits / len(sel),
             }
         )
+
     return {
         "generated_at": date.today().isoformat(),
+        "model_version": "v3",
         "protocol": {
-            "test_seasons": seasons,
-            "xi": xi,
+            "test_seasons": test_seasons,
+            "hyperparameters": hp,
             "first_half_share": fh_share,
-            "odds": "closing prices from football-data.co.uk (B365 close, else Pinnacle close, else average close)",
-            "note": "walk-forward; model fitted only on matches before each test season; no in-season refitting",
+            "odds": "closing prices from football-data.co.uk",
+            "note": "walk-forward, no in-season refitting, promoted-team priors from the division below, "
+                    "temperature calibration fitted on the previous season's out-of-sample predictions",
+            "calibration": calib,
         },
         "fits": fits,
         "overall": {
-            "metrics": metrics(rows),
-            "roi_1x2_m2": bet_sim(rows, 0.02, "1x2"),
-            "roi_1x2_m5": bet_sim(rows, 0.05, "1x2"),
-            "roi_ou25_m2": bet_sim(rows, 0.02, "ou25"),
-            "roi_ou25_m5": bet_sim(rows, 0.05, "ou25"),
+            "metrics": metrics(test_rows),
+            "metrics_raw": metrics(test_rows, "p1x2"),
+            "roi_1x2_m2": bet_sim(test_rows, 0.02, "1x2", "p1x2_cal"),
+            "roi_1x2_m5": bet_sim(test_rows, 0.05, "1x2", "p1x2_cal"),
+            "roi_ou25_m2": bet_sim(test_rows, 0.02, "ou25", "p_over25_cal"),
+            "roi_ou25_m5": bet_sim(test_rows, 0.05, "ou25", "p_over25_cal"),
+            "roi_1x2_m2_raw": bet_sim(test_rows, 0.02, "1x2", "p1x2"),
+            "roi_ou25_m2_raw": bet_sim(test_rows, 0.02, "ou25", "p_over25"),
         },
         "by_season": by_season,
         "by_division": by_div,
-        "calibration_1x2": calib,
-        "n_predictions": len(rows),
+        "calibration_1x2": calib_table,
+        "n_predictions": len(test_rows),
     }
 
 
-def merge():
-    rows = []
-    fits = {}
-    seasons = []
-    for f in sorted(os.listdir(ART)):
-        if f.startswith("bt_preds_") and f.endswith(".json"):
-            part = json.load(open(os.path.join(ART, f), encoding="utf-8"))
-            rows.extend(part["rows"])
-            fits.update(part["fits"])
-            seasons.append(part["season"])
-    seasons.sort()
-    matches = dataio.load_matches("data")
-    fh = dataio.first_half_share(matches)
-    res = finalize(rows, fits, seasons, fh, model.XI_DEFAULT)
-    json.dump(res, open(os.path.join(ART, "backtest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+def tune(matches, fh_share, lo=0, hi=99):
+    """Pick xi / prior shrink on the 2023/24 season, held out from the test set."""
+    grid = [(xi, sh) for xi in (0.0018, 0.0025, 0.0035) for sh in (0.0, 0.2, 0.4, 0.7)][lo:hi]
+    divs = ("E0", "SP1", "I1")
+    results = []
+    for xi, shrink in grid:
+        hp = {"xi": xi, "shrink": shrink, "prior_weight": model.PRIOR_WEIGHT}
+        rows, _ = predict_season("2324", matches, fh_share, hp, divs=divs)
+        rows = [r for r in rows if r["div"] in divs and r["odds_1x2"]]
+        if not rows:
+            continue
+        ll = float(np.mean([logloss3(r["p1x2"], r["outcome"]) for r in rows]))
+        acc = float(np.mean([r["p1x2"].index(max(r["p1x2"])) == r["outcome"] for r in rows]))
+        results.append({"xi": xi, "shrink": shrink, "logloss": ll, "accuracy": acc, "n": len(rows)})
+        print(f"xi={xi} shrink={shrink} n={len(rows)} logloss={ll:.4f} acc={acc:.4f}", flush=True)
+    prev = []
+    results = prev + results
+    best = min(results, key=lambda r: r["logloss"])
     json.dump(
-        [
-            {
-                "season": r["season"],
-                "div": r["div"],
-                "date": r["date"],
-                "home": r["home"],
-                "away": r["away"],
-                "hg": r["hg"],
-                "ag": r["ag"],
-                "p": [round(v, 4) for v in r["p1x2"]],
-                "po": round(r["p_over25"], 4),
-                "o": r["outcome"],
-            }
-            for r in rows
-        ],
-        open(os.path.join(ART, "backtest_predictions.json"), "w", encoding="utf-8"),
-        ensure_ascii=False,
+        {"xi": best["xi"], "shrink": best["shrink"], "prior_weight": model.PRIOR_WEIGHT, "tuning": results},
+        open(HP, "w", encoding="utf-8"),
+        indent=1,
     )
-    print(json.dumps({"n": len(rows), "overall": res["overall"]["metrics"]}, indent=1))
+    print("best:", best)
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args == ["--merge"]:
-        merge()
-        raise SystemExit
     matches = dataio.load_matches("data")
     fh = dataio.first_half_share(matches)
+    if args and args[0] == "tune":
+        tune(matches, fh, int(args[1]) if len(args) > 1 else 0, int(args[2]) if len(args) > 2 else 99)
+        raise SystemExit
+    if args and args[0] == "--merge":
+        rows, fits, seasons = [], {}, []
+        for f in sorted(os.listdir(ART)):
+            if f.startswith("bt3_preds_") and f.endswith(".json"):
+                part = json.load(open(os.path.join(ART, f), encoding="utf-8"))
+                rows.extend(part["rows"])
+                fits.update(part["fits"])
+                seasons.append(part["season"])
+        hp = load_hp()
+        res = finalize(rows, fits, sorted(seasons), hp, fh)
+        json.dump(res, open(os.path.join(ART, "backtest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print(json.dumps({"n": res["n_predictions"], "overall": res["overall"]["metrics"]}, indent=1))
+        raise SystemExit
+    hp = load_hp()
     for season in args:
-        rows, fits = run_season(season, matches, fh)
-        path = os.path.join(ART, f"bt_preds_{season}.json")
-        json.dump({"season": season, "rows": rows, "fits": fits}, open(path, "w", encoding="utf-8"), ensure_ascii=False)
-        print(season, "rows", len(rows), "->", path)
+        rows, fits = predict_season(season, matches, fh, hp)
+        json.dump(
+            {"season": season, "rows": rows, "fits": fits},
+            open(os.path.join(ART, f"bt3_preds_{season}.json"), "w", encoding="utf-8"),
+            ensure_ascii=False,
+        )
+        print(season, "rows", len(rows))

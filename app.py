@@ -260,7 +260,7 @@ def index():
     leagues = [
         {"key": k, "name": LEAGUES.get(k, k), "count": len([f for f in in_window if f["div"] == k])}
         for k in ("E0", "SP1", "I1", "D1", "F1", "EG", "E1")
-        if by_league.get(k)
+        if by_league.get(k) and not dataio.DIVS.get(k, {}).get("hidden")
     ]
 
     pool = data["fixtures"] if lg == "ALL" else by_league.get(lg, [])

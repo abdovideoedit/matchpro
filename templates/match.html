@@ -8,7 +8,7 @@
 
 <p class="small muted" style="margin:14px 0 0"><a href="{{ url_for('index') }}">→ كل الماتشات</a></p>
 
-<div class="card">
+<div class="card reveal" style="--i:0">
   <div class="m-top">
     <span class="league">{{ a.div_name }}</span>
     <span class="time">{{ fx.date }} {{ fx.time or "" }}</span>
@@ -19,12 +19,12 @@
     <div class="t away">{{ fx.away }}</div>
   </div>
   <div class="bars">
-    <div class="bar h"><div class="v">{{ "%.1f"|format(a.markets['1x2'].home * 100) }}%</div><div class="l">فوز {{ fx.home }}</div>{% if fx.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(fx.odds.h) }}</div>{% endif %}</div>
-    <div class="bar d"><div class="v">{{ "%.1f"|format(a.markets['1x2'].draw * 100) }}%</div><div class="l">تعادل</div>{% if fx.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(fx.odds.d) }}</div>{% endif %}</div>
-    <div class="bar a"><div class="v">{{ "%.1f"|format(a.markets['1x2'].away * 100) }}%</div><div class="l">فوز {{ fx.away }}</div>{% if fx.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(fx.odds.a) }}</div>{% endif %}</div>
+    <div class="bar h"><div class="v">{{ "%.1f"|format(a.markets['1x2'].home * 100) }}%</div><div class="l">فوز {{ fx.home }}</div>{% if fx.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(fx.odds.h) }}</div>{% endif %}<div class="meter"><i style="--p:{{ '%.1f'|format(a.markets['1x2'].home * 100) }}%"></i></div></div>
+    <div class="bar d"><div class="v">{{ "%.1f"|format(a.markets['1x2'].draw * 100) }}%</div><div class="l">تعادل</div>{% if fx.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(fx.odds.d) }}</div>{% endif %}<div class="meter"><i style="--p:{{ '%.1f'|format(a.markets['1x2'].draw * 100) }}%"></i></div></div>
+    <div class="bar a"><div class="v">{{ "%.1f"|format(a.markets['1x2'].away * 100) }}%</div><div class="l">فوز {{ fx.away }}</div>{% if fx.odds %}<div class="o" dir="ltr">{{ "%.2f"|format(fx.odds.a) }}</div>{% endif %}<div class="meter"><i style="--p:{{ '%.1f'|format(a.markets['1x2'].away * 100) }}%"></i></div></div>
   </div>
   {% if fx.market %}
-    <div class="small muted">احتمال السوق: {{ "%.1f"|format(fx.market.h * 100) }}% / {{ "%.1f"|format(fx.market.d * 100) }}% / {{ "%.1f"|format(fx.market.a * 100) }}% · هامش السوق {{ "%.1f"|format(fx.market.margin * 100) }}%</div>
+    <div class="small muted">احتمال السوق: <bdi dir="ltr">{{ "%.1f"|format(fx.market.h * 100) }}% / {{ "%.1f"|format(fx.market.d * 100) }}% / {{ "%.1f"|format(fx.market.a * 100) }}%</bdi> · هامش السوق <bdi dir="ltr">{{ "%.1f"|format(fx.market.margin * 100) }}%</bdi></div>
   {% else %}
     <div class="small muted">مفيش أسعار سوق متاحة للماتش ده — الأرقام اللي تحت من الموديل بس.</div>
   {% endif %}
@@ -33,7 +33,7 @@
 {% if big_edges %}
 <div class="banner warn small">
   <strong>الموديل بعيد جدًا عن السوق في {{ big_edges[0].label }}</strong>
-  (الموديل {{ "%.1f"|format(big_edges[0].p * 100) }}% والسوق {{ "%.1f"|format(big_edges[0].market * 100) }}%).
+  (الموديل <bdi dir="ltr">{{ "%.1f"|format(big_edges[0].p * 100) }}%</bdi> والسوق <bdi dir="ltr">{{ "%.1f"|format(big_edges[0].market * 100) }}%</bdi>).
   في الاختبار التاريخي الموديل أضعف من أسعار الإغلاق، فالفرق الكبير ده غالبًا <strong>خطأ في الموديل مش قيمة</strong>،
   والتطبيق مش بيعرضه كإشارة رهان.
 </div>
