@@ -328,10 +328,23 @@ def match():
         fx = {"home": home, "away": away, "div": div, "date": request.args.get("date", ""), "time": "",
               "odds": None, "ou25": None, "ah": None, "market": None}
         fx["rows"] = market_rows(a, fx)
+    base_url = request.url_root.rstrip("/")
+    share = {
+        "title": f"{home} ضد {away} — احتمالات الموديل",
+        "text": (
+            f"{home} ضد {away} ({a['div_name']}): "
+            f"{a['markets']['1x2']['home'] * 100:.1f}% / {a['markets']['1x2']['draw'] * 100:.1f}% / "
+            f"{a['markets']['1x2']['away'] * 100:.1f}% — أكثر من 2.5: {a['markets']['ou']['2.5']['over'] * 100:.1f}%، "
+            f"يسجلوا: {a['markets']['btts']['yes'] * 100:.1f}%. احتمالات إحصائية مش ضمان."
+        ),
+        "url": f"{base_url}/match?home={home}&away={away}&div={div}",
+        "card": f"{base_url}/card.svg?home={home}&away={away}&div={div}",
+    }
     return render_template(
         "match.html",
         a=a,
         fx=fx,
+        share=share,
         form_home=team_form(div, home),
         form_away=team_form(div, away),
         h2h=h2h(div, home, away),
@@ -379,6 +392,62 @@ def sources():
         data_through=DATA["data_through"], total=DATA["total_matches"], skipped=DATA["skipped"],
         sources=fixtures()["sources"], error=fixtures()["error"],
     )
+
+
+@app.route("/pricing")
+def pricing():
+    return render_template("pricing.html", nav="pricing")
+
+
+def _card_data(home, away, div):
+    a = analyse(home, away, div)
+    if not a:
+        return None
+    fx = next((f for f in fixtures()["fixtures"] if f["home"] == home and f["away"] == away and f["div"] == div), None)
+    return a, fx
+
+
+def _bar(y, label, p, color, odds):
+    w = max(2, round(300 * p))
+    o_txt = (
+        f'<text x="318" y="{y + 20}" fill="#93a3bd" font-size="15" text-anchor="end" direction="ltr">{odds:.2f}</text>'
+        if odds
+        else ""
+    )
+    return (
+        f'<text x="612" y="{y + 4}" fill="#e8eef8" font-size="16" text-anchor="end">{label}</text>'
+        f'<rect x="330" y="{y + 12}" width="300" height="18" rx="9" fill="#1b2846"/>'
+        f'<rect x="{630 - w}" y="{y + 12}" width="{w}" height="18" rx="9" fill="{color}"/>'
+        f'<text x="624" y="{y + 26}" fill="#0b1220" font-size="12" font-weight="bold" text-anchor="end">{p * 100:.0f}%</text>'
+        + o_txt
+    )
+
+
+@app.route("/card.svg")
+def card_svg():
+    home, away, div = request.args.get("home", ""), request.args.get("away", ""), request.args.get("div", "")
+    got = _card_data(home, away, div)
+    if not got:
+        abort(404)
+    a, fx = got
+    m = a["markets"]["1x2"]
+    odds = (fx or {}).get("odds") or {}
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Segoe UI, Tahoma, Arial, sans-serif">',
+        '<rect width="640" height="360" fill="#0b1220"/>',
+        '<rect x="12" y="12" width="616" height="336" rx="18" fill="#16203a" stroke="#26334f"/>',
+        '<text x="612" y="48" fill="#38bdf8" font-size="15" text-anchor="end">MatchPro</text>',
+        f'<text x="612" y="88" fill="#e8eef8" font-size="22" font-weight="bold" text-anchor="end">{home} - {away}</text>',
+        f'<text x="612" y="114" fill="#93a3bd" font-size="14" text-anchor="end">{a["div_name"]} · {(fx or {}).get("date", "")}</text>',
+        f'<text x="612" y="142" fill="#93a3bd" font-size="13" text-anchor="end">الأهداف المتوقعة: {a["lambda_home"]:.2f} - {a["lambda_away"]:.2f}</text>',
+        _bar(168, f"فوز {home}", m["home"], "#34d399", odds.get("h")),
+        _bar(214, "تعادل", m["draw"], "#fbbf24", odds.get("d")),
+        _bar(260, f"فوز {away}", m["away"], "#38bdf8", odds.get("a")),
+        '<text x="612" y="320" fill="#93a3bd" font-size="12" text-anchor="end">احتمالات موديل إحصائي — مش ضمان. الموديل خسر في الاختبار التاريخي.</text>',
+        '<text x="612" y="342" fill="#38bdf8" font-size="12" text-anchor="end">matchpro-y59a.onrender.com</text>',
+        "</svg>",
+    ]
+    return app.response_class("".join(parts), mimetype="image/svg+xml")
 
 
 @app.route("/healthz")

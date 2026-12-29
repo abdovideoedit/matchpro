@@ -1,5 +1,21 @@
 {% extends "base.html" %}
-{% block title %}{{ fx.home }} ضد {{ fx.away }} — MatchPro{% endblock %}
+{% block title %}{{ fx.home }} ضد {{ fx.away }} — احتمالات {{ a.div_name }} | MatchPro<script>
+const shareText = {{ (share.text ~ " " ~ share.url)|tojson }};
+const btn = document.getElementById('copy-btn');
+if (btn) btn.addEventListener('click', async () => {
+  try {
+    if (navigator.share) { await navigator.share({ title: {{ share.title|tojson }}, text: shareText }); document.getElementById('copy-msg').textContent = 'اتفتح شير النظام.'; return; }
+    await navigator.clipboard.writeText(shareText);
+    document.getElementById('copy-msg').textContent = 'اتنسخ ✓';
+  } catch (e) {
+    document.getElementById('copy-msg').textContent = 'النسخ مش متاح في المتصفح ده — انسخ الرابط من فوق.';
+  }
+});
+</script>
+
+{% endblock %}
+{% block description %}احتمالات {{ fx.home }} ضد {{ fx.away }} {{ fx.date }}: فوز {{ fx.home }} {{ "%.1f"|format(a.markets['1x2'].home * 100) }}%، تعادل {{ "%.1f"|format(a.markets['1x2'].draw * 100) }}%، فوز {{ fx.away }} {{ "%.1f"|format(a.markets['1x2'].away * 100) }}% — أكثر من 2.5: {{ "%.1f"|format(a.markets.ou['2.5'].over * 100) }}%، الفريقين يسجلوا: {{ "%.1f"|format(a.markets.btts.yes * 100) }}%. احتمالات إحصائية مش ضمان.{% endblock %}
+{% block og_extra %}<meta property="og:image" content="{{ share.card }}"><meta name="twitter:card" content="summary_large_image">{% endblock %}
 {% block content %}
 
 <p class="small muted" style="margin:14px 0 0"><a href="{{ url_for('index') }}">→ كل الماتشات</a></p>
@@ -98,6 +114,18 @@
   </table>
   <p class="small muted" style="margin:8px 0 0">الصفوف أهداف {{ fx.home }}، الأعمدة أهداف {{ fx.away }}. الرقم = احتمال النتيجة بالنسبة المئوية.</p>
 </div>
+
+<h2>بطاقة التوقع — شاركها</h2>
+<div class="card">
+  <img src="{{ share.card }}" alt="بطاقة توقع {{ fx.home }} ضد {{ fx.away }}" style="width:100%; border-radius:12px; display:block">
+  <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap">
+    <button class="btn sm" id="copy-btn" type="button">انسخ الملخص</button>
+    <a class="btn ghost sm" href="{{ share.card }}" download="matchpro-{{ fx.home }}-{{ fx.away }}.svg">حمّل البطاقة</a>
+  </div>
+  <div class="small muted" id="copy-msg" style="margin-top:8px"></div>
+</div>
+
+<div class="ad-slot"><span>مساحة إعلانية — فاضية</span></div>
 
 <div class="banner warn small">
   «الفرق» = احتمال الموديل × السعر − 1. الفرق الموجب معناه إن الموديل أعلى من السوق في السوق ده — مش معناه إنه صح.

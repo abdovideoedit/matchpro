@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}الأسعار — MatchPro{% endblock %}
+{% block description %}MatchPro مجاني بالكامل دلوقتي. خطة Premium مقترحة (قريبًا) — من غير أي دفع أو تسجيل على الموقع.{% endblock %}
+{% block content %}
+
+<h1>الأسعار</h1>
+<p class="lead">كل حاجة في MatchPro مفتوحة ومجانية دلوقتي. تحت الخطة اللي ممكن تيجي بعدين — <strong>قريبًا</strong>، ومن غير أي تفعيل على الموقع.</p>
+
+<div class="grid2" style="align-items:start">
+  <div class="card">
+    <div class="small muted">الخطة الحالية</div>
+    <h2 style="margin:4px 0 10px">المجاني</h2>
+    <div class="kpi" style="margin-bottom:12px"><div class="v">0</div><div class="l">جنيه / شهريًا</div></div>
+    <ul class="small" style="padding-inline-start:18px; margin:0">
+      <li>كل الماتشات القادمة في الدوريات المدعومة</li>
+      <li>كل الأسواق: 1X2، Double Chance، أكثر/أقل، BTTS، الإعاقة، النتيجة الصحيحة، الشوط الأول</li>
+      <li>مقارنة الموديل بسعر السوق والفرق بينهم</li>
+      <li>الفورم وآخر المواجهات</li>
+      <li>السلة التراكمية</li>
+      <li>نتائج الاختبار التاريخي كاملة</li>
+    </ul>
+  </div>
+
+  <div class="card" style="opacity:.9">
+    <div class="small muted">خطة مقترحة</div>
+    <h2 style="margin:4px 0 10px">Premium <span class="chip" style="font-size:.7rem">قريبًا</span></h2>
+    <div class="kpi" style="margin-bottom:12px"><div class="v">—</div><div class="l">السعر لسه مش متحدد</div></div>
+    <ul class="small" style="padding-inline-start:18px; margin:0">
+      <li>تنبيهات لما الفرق بين الموديل والسوق يعدّي حد معين</li>
+      <li>سجل أداء حقيقي لكل سوق مع الوقت</li>
+      <li>مقارنة أوسع للأسعار بين أكثر من مصدر</li>
+      <li>تصدير تحليل الماتش PDF</li>
+    </ul>
+    <p class="small muted" style="margin:12px 0 0">
+      مفيش زرار دفع، ولا بوابة دفع، ولا اشتراك شغال على الموقع. الصفحة دي بتوصف اتجاه المنتج بس.
+    </p>
+  </div>
+</div>
+
+<div class="banner warn small" style="margin-top:16px">
+  أي خطة مدفوعة مستقبلًا مش هتكون وعد بأرباح ولا نصيحة مراهنات. الموديل اتختبر وطلع أضعف من أسعار الإغلاق —
+  <a href="{{ url_for('model_page') }}">الأرقام هنا</a> — وأي ميزة مدفوعة هتكون عن التحليل والبيانات، مش عن ضمان نتائج.
+</div>
+
+{% endblock %}
