@@ -197,7 +197,10 @@ def market_rows(analysis, fx):
 
     def add(key, label, p, odds=None, mkt=None, group="main"):
         edge = (p * odds - 1.0) if odds else None
-        rows.append({"key": key, "label": label, "p": p, "market": mkt, "odds": odds, "edge": edge, "group": group})
+        # nm = no market price exists for this market in the free feed: the
+        # number is a model estimate only, never an edge.
+        rows.append({"key": key, "label": label, "p": p, "market": mkt, "odds": odds,
+                     "edge": edge, "group": group, "nm": mkt is None and odds is None})
 
     o = fx.get("odds")
     add("1", f"فوز {fx['home']}", m["1x2"]["home"], o["h"] if o else None, imp["h"] if imp else None)
@@ -226,11 +229,24 @@ def market_rows(analysis, fx):
             odds_h, odds_a = ah["home"], ah["away"]
         add(f"AH{line}", f"إعاقة {fx['home']} {line}", v["win"], odds_h, group="ah")
         add(f"AH{line}_away", f"إعاقة {fx['away']} {float(line) * -1:+g}", v["lose"], odds_a, group="ah")
-    for cs in m["cs"][:5]:
+    add("DNB_H", f"{fx['home']} بدون تعادل (فلوسك ترجع لو تعادل)", m["dnb"]["home"] or 0.0, group="dnb")
+    add("DNB_A", f"{fx['away']} بدون تعادل (فلوسك ترجع لو تعادل)", m["dnb"]["away"] or 0.0, group="dnb")
+    add("O4.5", "أكثر من 4.5", m["ou"]["4.5"]["over"], group="goals")
+    add("U4.5", "أقل من 4.5", m["ou"]["4.5"]["under"], group="goals")
+    for side, tname in (("home", fx["home"]), ("away", fx["away"])):
+        for line in ("0.5", "1.5", "2.5"):
+            add(f"TT_{side}_{line}", f"{tname} يسجل أكثر من {line}", m["tt"][side][line], group="teams")
+    add("CS_H", f"{fx['home']} يحافظ على نظافة شباكه", m["cs_team"]["home"], group="teams")
+    add("CS_A", f"{fx['away']} يحافظ على نظافة شباكه", m["cs_team"]["away"], group="teams")
+    for cs in m["cs"]:
         add(f"CS{cs['score']}", f"نتيجة {cs['score']}", cs["p"], group="cs")
     for key, label in (("H", f"الشوط الأول: {fx['home']}"), ("D", "الشوط الأول: تعادل"), ("A", f"الشوط الأول: {fx['away']}")):
         p = sum(v for k, v in analysis["htft"].items() if k.startswith(key))
         add(f"HT_{key}", label, p, group="ht")
+    htft_names = {"H": fx["home"], "D": "تعادل", "A": fx["away"]}
+    for k, p in analysis["htft"].items():
+        ht, ft = k.split("/")
+        add(f"HTFT_{k.replace('/', '_')}", f"الشوط الأول {htft_names[ht]} / نهاية {htft_names[ft]}", p, group="htft")
     return rows
 
 

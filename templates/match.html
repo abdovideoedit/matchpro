@@ -64,7 +64,12 @@
   </div>
 </div>
 
-{% set groups = [('main','1X2 والفرصة المزدوجة'), ('goals','الأهداف والفريقين يسجلوا'), ('ah','الإعاقة الآسيوية'), ('cs','النتيجة الصحيحة (أعلى 5)'), ('ht','الشوط الأول')] %}
+<div class="banner small">
+  أسعار السوق المجانية متاحة لـ <b>1X2</b> و<b>أكثر/أقل من 2.5</b> و<b>خط إعاقة واحد</b> بس.
+  باقي الأسواق محسوبة من نفس مصفوفة النتائج — <b>تقدير الموديل لوحده ومفيش سعر سوق يتقارن بيه</b>، فمفيش «فرق» ولا قيمة متوقعة عليها.
+</div>
+
+{% set groups = [('main','1X2 والفرصة المزدوجة'), ('dnb','بدون تعادل'), ('goals','الأهداف والفريقين يسجلوا'), ('teams','أهداف كل فريق ونظافة الشباك'), ('ah','الإعاقة الآسيوية'), ('cs','النتيجة الصحيحة (أعلى 12)'), ('ht','الشوط الأول'), ('htft','الشوط الأول/نهاية الماتش')] %}
 {% for gkey, gname in groups %}
   <h2>{{ gname }}</h2>
   <div class="card">
@@ -74,12 +79,12 @@
       {% for r in fx.rows if r.group == gkey %}
         <tr>
           <td>{{ r.label }}</td>
-          <td class="num">{{ "%.1f"|format(r.p * 100) }}%</td>
-          <td class="num">{% if r.market is not none %}{{ "%.1f"|format(r.market * 100) }}%{% else %}—{% endif %}</td>
+          <td class="num">{{ "%.1f"|format(r.p * 100) }}%{% if r.nm %} <span class="tag">تقدير الموديل</span>{% endif %}</td>
+          <td class="num">{% if r.market is not none %}<bdi dir="ltr">{{ "%.1f"|format(r.market * 100) }}%</bdi>{% else %}<span class="small muted">مفيش سعر</span>{% endif %}</td>
           <td class="num muted">
-            {% if r.edge is not none %}{{ "%+.1f"|format(r.edge * 100) }}%{% else %}—{% endif %}
+            {% if r.edge is not none %}<bdi dir="ltr">{{ "%+.1f"|format(r.edge * 100) }}%</bdi>{% else %}—{% endif %}
           </td>
-          <td class="num">{% if r.odds %}{{ "%.2f"|format(r.odds) }}{% else %}—{% endif %}</td>
+          <td class="num">{% if r.odds %}<bdi dir="ltr">{{ "%.2f"|format(r.odds) }}</bdi>{% else %}—{% endif %}</td>
         </tr>
       {% endfor %}
       </tbody>

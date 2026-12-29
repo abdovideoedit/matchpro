@@ -189,8 +189,11 @@ a > .card:hover, .card.link:hover { border-color: var(--c-line-soft); box-shadow
   transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
 .chip b { color: var(--c-text); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 10px; line-height: 1.5; padding: 0 6px; border-radius: 999px;
+  border: 1px solid var(--c-line-soft); color: var(--c-muted); margin-inline-start: 6px; vertical-align: 1px; }
 .chip.edge { border-color: #1d6b52; color: var(--c-good); background: rgba(52,211,153,.08); }
-.chip.warn { border-color: #6b4d12; color: var(--c-warn); background: rgba(251,191,36,.07); }
+.chip.warn { border-color: #6b4d12; color: var(--c-warn); background: rgba(251,191,36,.07);
+  flex: 1 0 100%; line-height: 1.6; text-align: start; }
 .chip.warn b { color: var(--c-warn); }
 button.chip:hover { border-color: var(--c-line-soft); color: var(--c-text); }
 button.chip.on { border-color: var(--c-accent); color: var(--c-accent); background: rgba(56,189,248,.1); }

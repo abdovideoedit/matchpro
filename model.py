@@ -201,21 +201,41 @@ def markets(m: np.ndarray) -> dict:
         "X2": out["1x2"]["draw"] + out["1x2"]["away"],
     }
     ou = {}
-    for line in (0.5, 1.5, 2.5, 3.5):
+    for line in (0.5, 1.5, 2.5, 3.5, 4.5):
         over = float(m[total > line].sum())
         ou[str(line)] = {"over": over, "under": 1.0 - over}
     out["ou"] = ou
+    # team totals: rows are home goals, columns away goals
+    row_marg = m.sum(axis=1)
+    col_marg = m.sum(axis=0)
+    tt = {"home": {}, "away": {}}
+    for line in (0.5, 1.5, 2.5):
+        tt["home"][str(line)] = float(row_marg[h > line].sum())
+        tt["away"][str(line)] = float(col_marg[h > line].sum())
+    out["tt"] = tt
+    # draw no bet (stake returned on a draw, so probabilities renormalise on the non-draw mass)
+    nd = out["1x2"]["home"] + out["1x2"]["away"]
+    out["dnb"] = {
+        "home": out["1x2"]["home"] / nd if nd > 0 else None,
+        "away": out["1x2"]["away"] / nd if nd > 0 else None,
+    }
+    # clean sheet
+    out["cs_team"] = {
+        "home": float(col_marg[0]),   # away scores 0 -> home keeps a clean sheet
+        "away": float(row_marg[0]),
+    }
+
     btts_yes = float(m[(h[:, None] > 0) & (h[None, :] > 0)].sum())
     out["btts"] = {"yes": btts_yes, "no": 1.0 - btts_yes}
 
     flat = [(int(i), int(j), float(m[i, j])) for i in range(n) for j in range(n)]
     flat.sort(key=lambda x: -x[2])
-    out["cs"] = [{"score": f"{i}-{j}", "p": p} for i, j, p in flat[:8]]
+    out["cs"] = [{"score": f"{i}-{j}", "p": p} for i, j, p in flat[:12]]
 
     # line = handicap given to the home team (-2 means the home side starts two
     # goals down).  The home bet wins when diff + line > 0.
     ah = {}
-    for line in (-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2):
+    for line in (-3, -2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3):
         win = float(m[diff > -line].sum())
         push = float(m[diff == -line].sum()) if float(line).is_integer() else 0.0
         lose = max(0.0, 1.0 - win - push)
